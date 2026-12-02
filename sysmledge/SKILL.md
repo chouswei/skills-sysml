@@ -1,0 +1,130 @@
+---
+name: sysmledge
+description: >-
+  Use for SysML v2 desk, model or MCP work on the SysMLEdge product face: which
+  MCP to call (the face rule), bind and read a desk, scaffold a new house tree
+  under sysml-models/, stage (stageEdit / stageDelta), dryRun, validateModel,
+  human-gated Save (saveDesk), STALE and reproject, backup export, lanes, and writing SysML that SysMLEdge accepts. Product skill
+  (SysMLEdge).
+metadata:
+  pattern: pipeline
+  version: 1.1.1
+---
+# SysMLEdge (v1.1.0)
+
+
+**Truth:** the repo's `playbooks/` (also through `guide`), `docs/`, and `src/mcp/tool-descriptions.ts`, at https://github.com/<github-owner>/SysMLEdge. Its `AGENTS.md` is the product contract for tool behaviour; where this skill and AGENTS.md differ on tool behaviour, AGENTS.md wins and the difference is a skill bug. The source-of-truth frame below follows the owner.
+
+| Signal | Section |
+|--------|---------|
+| Which MCP answers product questions | Face rule |
+| Desk or repo: which is the truth | Source of truth (per repo) |
+| Bind, read, or STALE on an existing desk | Bind and read |
+| New house tree under `sysml-models/` | Blank project; references/new-project.md |
+| Change the model | Change loop; references/writing-sysml.md |
+| After a Save: STALE, reproject, backup export | Reproject; Backup to your repo |
+
+## Face rule (stated once)
+**Face:** the product MCP `sysmledge` (streamable HTTP, Bearer, TLS). A MemNet tip MCP is engine plumbing and never answers product questions. MemNet is never exposed on a public face. The Foam archive pin is refused by every desk tool.
+
+| MCP | Role | Product asks? |
+|-----|------|---------------|
+| **sysmledge** | Product face, host of `model@rev` | YES: reads, stage, Save, bind, unbind, STALE |
+| **MemNet tip** (`memnet-pi`) | Engine plumbing under the host, private (Pi/LAN) | NO. Ops only: tip serve bounce, `session_not_found`, empty tip `pin_map` |
+
+If anyone asks "which MCP?", the answer is `sysmledge`. Tip calls count as 0. Never route product traffic to the tip, and a tip hydrate or ship path stays off unless an ops owner enables it.
+
+**Tools:** use the live `tools/list` (or `guide` with no topic) as the tool list. Do not rely on a pinned list; tool names change (for example `gql` may be renamed). Written against SysMLEdge v0.6.0 (playbook 1.10.1). **stage** = `stageEdit` for typed edits, `stageDelta` for `delta_sysml` / `replaceFile` / `retireFiles`; **Save** = `saveDesk {ids:[<id>], confirmHumanSave:true}`. `propose` and `mergeProposal` are deprecated old names; don't use them in new work.
+
+## Source of truth (per repo)
+the source of truth depends on the repo. Each repo declares its mode in its own repo skills (`CLAUDE.md` / `AGENTS.md`). Read that declaration before you plan or stage a change.
+- **Repo-SSOT mode.** The owning repo's SysML (house path `sysml-models/`) is canonical. The desk on SysMLEdge hosts `model@rev` as the bound working projection of that SysML at a rev; MemNet is the projection engine under the host and holds derived snapshots only.
+- **SysMLEdge mode.** The SysMLEdge hosted graph is the working truth; the repo's SysML is the backup, kept by the export PR. AGENTS.md lock (g) (after upload, the SaaS runtime working SSOT is the graph and SysML is the machine-kept mirror @ rev) applies only to repos in this mode, never globally.
+- **No mode declared.** Ask the owner with an option card; don't guess.
+- **Both modes.** Agents stage; only a human-gated Save (see Change loop step 4) changes the desk; the backup export PR (desk into `sysml-models/`, see "Backup to your repo") brings the repo level. Between a desk Save and its export PR merge, the repo lags the desk: say so when you cite either. Do not keep a second editable copy, and never silently overwrite `sysml-models/` as an agent.
+
+## Invariants
+
+| Rule | |
+|------|--|
+| Host | product MCP **`sysmledge`**, not tip MemNet |
+| Identity | `projectId` + `rev.sha`; reads return `rev.stale` |
+| Ship | `models/` (or legacy flat) + top-level `applied/*.sysml`; not `proposals/` or `libs/` |
+| Agents | stage only; ask for a Save permit; a human's own yes → `saveDesk` |
+| Honesty | after a Save, other sessions STALE until they `reproject` |
+| Broken ship | `graph.ok` false stays bound and readable; repair through stage → Save |
+| Graph | no graph DB other than the face; MemNet is the engine, never public |
+| Humans | work through bots in chat; no ops CLI / ssh |
+
+## Bind and read
+1. Existing desk: get a chat yes, then call `openProject` with `confirmHumanOpen` true. For a new project, use `createBlankDesk` (`projectId` only) and then `openProject`. If your client opens a new session for each call, pass `projectId` on every call.
+2. `rev_status` first. Cite `projectId`, `rev.sha`, `rev.stale` and `graph.ok`.
+3. Read with `ask`, `gql` (read, context or impact), `pin_map`, `validateModel`, `presentSystem` (one level at a time; drill down by focus) and `preview {id}` (a change card for a proposal). If the desk is STALE, reads need `staleOk` true. `GIT_UNAVAILABLE` means unknown, not fresh.
+4. `SESSION_GONE`: follow the playbook (`guide` topic `stale` / `errors`), which says to reproject or open again after a chat permit.
+5. **One turn for independent reads**. Desk reads that don't need each other's results (`rev_status`, `ask`, `gql`, `pin_map`, `guide`) go in ONE turn as parallel tool calls, not one per turn. `validateModel` takes about 15 s a call: run it once per proposal, never as a routine check.
+
+## Blank project
+1. Ask first (or go if the human already asked for a new project): `createBlankDesk` with `projectId` only. It never clones. Free tier: 3 projects; a fourth is `TIER_PROJECTS`.
+2. After a chat yes, `openProject` with the returned `projectRoot` and `confirmHumanOpen` true. An empty graph is fine. Then `rev_status`.
+3. Import existing SysML through `stageDelta` (`delta_sysml` or `replaceFile`), then a human-gated `saveDesk`. Never `stageDesk` with a git URL (always refused).
+To scaffold the house tree itself, follow references/new-project.md.
+
+## Change loop (stage, then a human-gated Save)
+
+```
+rev_status → stageEdit / stageDelta (dryRun) → validateModel {id} → review → recheck on current rev → human's yes → saveDesk → backup export (your own git)
+```
+
+1. `rev_status` on the current rev. Stop if `rev.stale` is not false. `graph.ok` false means the desk ship does not build (hint names the `cue_conflict`), but the desk is still bound and readable and you can still repair it through stage and Save.
+2. Typed edit: `stageEdit`. Plain change: `stageDelta` with `delta_sysml` (it saves as `applied/<id>.sysml`). Whole-file replace (the permanent text-import route): `stageDelta` with `replaceFile` (only `models/…` or top-level `applied/*.sysml`) plus `expectedFileSha`, taken from `rev_status` `files[]`. A stale sha is refused, so read it again.
+3. `stageDelta` (or `stageEdit`) with `dryRun` true trial-builds the change and writes nothing. It runs **no** model check: `wouldSave` true means the ship builds, not that it validates. Run `validateModel` with the proposal `id` once for that proposal (about 15 s). Neither is a Save permit. Skipped validation is not a pass. The validation Save gate exists but is off.
+4. Ask for a Save permit in chat. Save needs a human's own yes in this chat from someone who may Save on the desk: the owner, or an editor who joined by account or invite key (a ticket holder and a viewer are `ROLE_DENIED`). Membership is off on the live face today, so in practice that is the owner. A relayed or quoted yes never counts. Then `saveDesk {ids:[<id>], confirmHumanSave:true}`. `saveDesk` with `ids:[]` refuses `SAVE_EMPTY`; pass the staged ids.
+The text rules for `delta_sysml` and `replaceFile` are in references/writing-sysml.md.
+
+## Reproject
+AGENTS.md is the contract; in plain words:
+- One chat permit is Save plus this-session reproject (default). `saveDesk` defaults `reproject` to true (it queues this session's rebuild; see `rev_status.rebuild`): this session's `rev.sha` moves to the new commit and STALE clears here.
+- Escape: `saveDesk(reproject=false)` leaves this session STALE until the agent calls human-gated `reproject` (`confirmHumanReproject=true`) after another chat permit.
+- Other open sessions stay on their old `rev.sha` and STALE-refuse until their own reproject, which is human-gated too. Never auto-reproject without that chat permit; never set `confirmHumanReproject` on your own.
+- STALE is the sync alarm, not a file-watcher.
+- Automatic reproject refreshes only the merging session. Whether the live deploy matches these defaults is UNKNOWN until verified on a real merge; report what `rev_status` shows.
+
+## Save client timeout (saveDesk / mergeProposal)
+A client timeout does not mean the Save failed (seen twice 2026-10-25: timeout, yet the save landed).
+1. Do not resend at once. Call `rev_status {detail:"full"}` and check `appliedProposals` for the id, and `rev.sha`.
+2. Applied: it is saved. Do not Save again.
+3. If `rev_status` shows the view stale (`rev.stale` true), `reproject` needs the owner's own yes in chat first. Under Claude: write a blocker row asking for that yes and stop. Never set `confirmHumanReproject` on your own. After the yes, `reproject` once, then `rev_status` again before anything else.
+4. Not applied and rev unchanged: resend `saveDesk` once with the same ids and the same permit (the deprecated `mergeProposal` also takes an `idempotencyKey`). A second timeout: stop and write a blocker (time, desk, proposal id, rev before/after).
+
+## Work rules
+- **Recheck before the go:** no tool opens an old revision. Right before the owner's go, run `rev_status` and a `stageDelta` `dryRun` on the current rev.
+- **Own words:** a go counts only when the person who may give it says it to the agent that acts (Change loop step 4).
+- **Backup:** after a desk Save, export the desk into the repo's `sysml-models/` through a PR that the owner merges (see "Backup to your repo").
+- **Lanes:** every desk has one desk owner. A platform bot builds the product and does not tend desks. A platform bot never edits or repairs another desk owner's desk: a desk defect goes to its desk owner, and a product defect becomes a SysMLEdge bug.
+- **Fallback agent:** read tools only (`rev_status`, `ask`, `gql`, `pin_map`, `validateModel`, `presentSystem`, `preview`, `guide`). It never stages, Saves or reprojects.
+- **Humans work through bots.** Never ask a human to run ops CLI or ssh.
+
+## Backup to your repo (0.6.0)
+The face never pushes or fetches.
+1. `exportDesk`, then decode `zipBase64` and unzip at the clone root (entries are `sysml-models/…`), replacing `sysml-models/`. The zip also carries unmerged `sysml-models/proposals/`, which are not the model, so keep or drop them per the repo's rule. The zip does not carry `.sysmledge/desk-access.json`.
+2. Commit, push and open a PR with your own git login; the owner merges it.
+3. Repo → desk has no pull: stage each changed file with `stageDelta {replaceFile, expectedFileSha}` (sha from `rev_status {detail:"full"}` `files[]`), then `saveDesk`. `reproject {pull}` refuses `PULL_REMOVED`; `stageDesk` with a git URL is refused. A desk git remote is designed (desk-as-git-remote.md, U1) but **not built**; don't promise a URL.
+
+## Coordinator with workers and movement limits
+1. Put `sysmledge` and `projectId@rev.sha` in every worker prompt; workers pass `projectId` on every call and use product tools only.
+2. Each desk has one desk owner; do not send workers to a desk the coordinator does not keep.
+3. Staging (or `dryRun`) is not a Save; a human's own yes gives the Save permit.
+4. Bind once per desk and keep the bind across movements; don't rebind per task.
+5. Cap `gql` and `pin_map` at `maxRows` 150; keep replies under 16 KiB (narrow the query instead of raising the cap).
+6. Batch a movement's model changes into ONE proposal; a human's own yes Saves it.
+7. Only the movement coordinator calls the desk; helpers get model facts in their task text.
+When a shared coordination board is used, keep design text on the desk and only pointers on the board.
+
+## Change card: required "Removed / changed decisions" section
+Every change card lists each TBD removed and each decision line deleted or changed, with before and after text and the element it sits on. Write "none" when there are none; never leave the section out.
+
+## Soft-pass kills
+tip-as-host · tip-as-face · MemNet on a public face · tunnel localhost as the face · file-watch sync · never-STALE face · agent SSOT write · silent agent Save · a graph DB other than the face · GQL writes before `delta_gql` ships · repairing another desk owner's desk · reusing another desk's session or bind · asking a human for ops CLI or ssh · desk-as-SSOT in a repo-SSOT-mode repo · lock (g) applied globally · guessing a repo's mode
+
+## Done when
+Report the face, `projectId`, `rev.sha`, `rev.stale`, `graph.ok` and the tools you used, with zero tip calls.
