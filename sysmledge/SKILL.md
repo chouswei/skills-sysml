@@ -8,9 +8,9 @@ description: >-
   (SysMLEdge).
 metadata:
   pattern: pipeline
-  version: 1.1.1
+  version: 1.2.0
 ---
-# SysMLEdge (v1.1.0)
+# SysMLEdge (v1.2.0)
 
 
 **Truth:** the repo's `playbooks/` (also through `guide`), `docs/`, and `src/mcp/tool-descriptions.ts`, at https://github.com/<github-owner>/SysMLEdge. Its `AGENTS.md` is the product contract for tool behaviour; where this skill and AGENTS.md differ on tool behaviour, AGENTS.md wins and the difference is a skill bug. The source-of-truth frame below follows the owner.
@@ -20,6 +20,7 @@ metadata:
 | Which MCP answers product questions | Face rule |
 | Desk or repo: which is the truth | Source of truth (per repo) |
 | Bind, read, or STALE on an existing desk | Bind and read |
+| Who may use the desk, and who may Save | Desk access |
 | New house tree under `sysml-models/` | Blank project; references/new-project.md |
 | Change the model | Change loop; references/writing-sysml.md |
 | After a Save: STALE, reproject, backup export | Reproject; Backup to your repo |
@@ -34,7 +35,7 @@ metadata:
 
 If anyone asks "which MCP?", the answer is `sysmledge`. Tip calls count as 0. Never route product traffic to the tip, and a tip hydrate or ship path stays off unless an ops owner enables it.
 
-**Tools:** use the live `tools/list` (or `guide` with no topic) as the tool list. Do not rely on a pinned list; tool names change (for example `gql` may be renamed). Written against SysMLEdge v0.6.0 (playbook 1.10.1). **stage** = `stageEdit` for typed edits, `stageDelta` for `delta_sysml` / `replaceFile` / `retireFiles`; **Save** = `saveDesk {ids:[<id>], confirmHumanSave:true}`. `propose` and `mergeProposal` are deprecated old names; don't use them in new work.
+**Tools:** use the live `tools/list` (or `guide` with no topic) as the tool list. Do not rely on a pinned list; tool names change (for example `gql` may be renamed). Written against SysMLEdge v0.6.0 (desk-access rule matches playbook 1.14.0). **stage** = `stageEdit` for typed edits, `stageDelta` for `delta_sysml` / `replaceFile` / `retireFiles`; **Save** = `saveDesk {ids:[<id>], confirmHumanSave:true}`. `propose` and `mergeProposal` are deprecated old names; don't use them in new work.
 
 ## Source of truth (per repo)
 the source of truth depends on the repo. Each repo declares its mode in its own repo skills (`CLAUDE.md` / `AGENTS.md`). Read that declaration before you plan or stage a change.
@@ -55,6 +56,15 @@ the source of truth depends on the repo. Each repo declares its mode in its own 
 | Broken ship | `graph.ok` false stays bound and readable; repair through stage → Save |
 | Graph | no graph DB other than the face; MemNet is the engine, never public |
 | Humans | work through bots in chat; no ops CLI / ssh |
+
+## Desk access
+A SysMLEdge desk is the working desk for the repo's SysML. Repo access carries over to that desk through the ticket in the repo (`.sysmledge/desk-access.json`), so anyone who can access the repo can access the same desk. The creator is the owner of the desk. A ticket is pinned to its one desk; a ticket holder can access that one desk only.
+
+A ticket holder may read, open and close (`openProject` / `closeProject`), stage (`stageEdit`), propose and withdraw (`stageDelta` / `withdrawProposal`), reproject, export (`exportDesk`), and Save its own desk (`saveDesk`, only on the human's own yes with `confirmHumanSave`; `HUMAN_GATE` without it). A ticket never Saves another desk. Save is also open to the owner and to an editor who joined by account or invite key. A viewer gets `ROLE_DENIED`.
+
+Owner-only: `rotateDeskTicket`, `deleteDesk`, `mergeProposal`, `undoSave`, and the other admin actions (`createBlankDesk`, `stageDesk`, `restoreDesk`, `archiveDesk`, and tools that list other desks).
+
+Do not call `rotateDeskTicket` unless the ticket leaked or was exposed, or the owner explicitly asked for a rotation or a revoke. Rotating cuts off everyone who has the repo. When unsure, ask the owner and do not rotate. The reply names the ticket id and the file path, never the ticket text. Do not print a ticket value.
 
 ## Bind and read
 1. Existing desk: get a chat yes, then call `openProject` with `confirmHumanOpen` true. For a new project, use `createBlankDesk` (`projectId` only) and then `openProject`. If your client opens a new session for each call, pass `projectId` on every call.
@@ -78,7 +88,7 @@ rev_status → stageEdit / stageDelta (dryRun) → validateModel {id} → review
 1. `rev_status` on the current rev. Stop if `rev.stale` is not false. `graph.ok` false means the desk ship does not build (hint names the `cue_conflict`), but the desk is still bound and readable and you can still repair it through stage and Save.
 2. Typed edit: `stageEdit`. Plain change: `stageDelta` with `delta_sysml` (it saves as `applied/<id>.sysml`). Whole-file replace (the permanent text-import route): `stageDelta` with `replaceFile` (only `models/…` or top-level `applied/*.sysml`) plus `expectedFileSha`, taken from `rev_status` `files[]`. A stale sha is refused, so read it again.
 3. `stageDelta` (or `stageEdit`) with `dryRun` true trial-builds the change and writes nothing. It runs **no** model check: `wouldSave` true means the ship builds, not that it validates. Run `validateModel` with the proposal `id` once for that proposal (about 15 s). Neither is a Save permit. Skipped validation is not a pass. The validation Save gate exists but is off.
-4. Ask for a Save permit in chat. Save needs a human's own yes in this chat from someone who may Save on the desk: the owner, or an editor who joined by account or invite key (a ticket holder and a viewer are `ROLE_DENIED`). Membership is off on the live face today, so in practice that is the owner. A relayed or quoted yes never counts. Then `saveDesk {ids:[<id>], confirmHumanSave:true}`. `saveDesk` with `ids:[]` refuses `SAVE_EMPTY`; pass the staged ids.
+4. Ask for a Save permit in chat. Save needs a human's own yes in this chat from someone who may Save on this desk: the owner, an editor who joined by account or invite key, or a ticket holder (`repo_ticket` editor) on its own desk. A viewer gets `ROLE_DENIED`. A relayed or quoted yes never counts. Then `saveDesk {ids:[<id>], confirmHumanSave:true}`. `saveDesk` with `ids:[]` refuses `SAVE_EMPTY` unless a pending `.sysmledge/desk-access.json` is the only thing to commit; for a model change, pass the staged ids.
 The text rules for `delta_sysml` and `replaceFile` are in references/writing-sysml.md.
 
 ## Reproject
@@ -93,11 +103,11 @@ AGENTS.md is the contract; in plain words:
 A client timeout does not mean the Save failed (seen twice 2026-10-25: timeout, yet the save landed).
 1. Do not resend at once. Call `rev_status {detail:"full"}` and check `appliedProposals` for the id, and `rev.sha`.
 2. Applied: it is saved. Do not Save again.
-3. If `rev_status` shows the view stale (`rev.stale` true), `reproject` needs the owner's own yes in chat first. Under Claude: write a blocker row asking for that yes and stop. Never set `confirmHumanReproject` on your own. After the yes, `reproject` once, then `rev_status` again before anything else.
+3. If `rev_status` shows the view stale (`rev.stale` true), `reproject` needs a human's own yes in chat first. Under Claude: write a blocker row asking for that yes and stop. Never set `confirmHumanReproject` on your own. After the yes, `reproject` once, then `rev_status` again before anything else.
 4. Not applied and rev unchanged: resend `saveDesk` once with the same ids and the same permit (the deprecated `mergeProposal` also takes an `idempotencyKey`). A second timeout: stop and write a blocker (time, desk, proposal id, rev before/after).
 
 ## Work rules
-- **Recheck before the go:** no tool opens an old revision. Right before the owner's go, run `rev_status` and a `stageDelta` `dryRun` on the current rev.
+- **Recheck before the go:** no tool opens an old revision. Right before the go, run `rev_status` and a `stageDelta` `dryRun` on the current rev.
 - **Own words:** a go counts only when the person who may give it says it to the agent that acts (Change loop step 4).
 - **Backup:** after a desk Save, export the desk into the repo's `sysml-models/` through a PR that the owner merges (see "Backup to your repo").
 - **Lanes:** every desk has one desk owner. A platform bot builds the product and does not tend desks. A platform bot never edits or repairs another desk owner's desk: a desk defect goes to its desk owner, and a product defect becomes a SysMLEdge bug.
@@ -124,7 +134,7 @@ When a shared coordination board is used, keep design text on the desk and only 
 Every change card lists each TBD removed and each decision line deleted or changed, with before and after text and the element it sits on. Write "none" when there are none; never leave the section out.
 
 ## Soft-pass kills
-tip-as-host · tip-as-face · MemNet on a public face · tunnel localhost as the face · file-watch sync · never-STALE face · agent SSOT write · silent agent Save · a graph DB other than the face · GQL writes before `delta_gql` ships · repairing another desk owner's desk · reusing another desk's session or bind · asking a human for ops CLI or ssh · desk-as-SSOT in a repo-SSOT-mode repo · lock (g) applied globally · guessing a repo's mode
+tip-as-host · tip-as-face · MemNet on a public face · tunnel localhost as the face · file-watch sync · never-STALE face · agent SSOT write · silent agent Save · a graph DB other than the face · GQL writes before `delta_gql` ships · repairing another desk owner's desk · reusing another desk's session or bind · asking a human for ops CLI or ssh · desk-as-SSOT in a repo-SSOT-mode repo · lock (g) applied globally · guessing a repo's mode · `rotateDeskTicket` without a leak or the owner's explicit ask
 
 ## Done when
 Report the face, `projectId`, `rev.sha`, `rev.stale`, `graph.ok` and the tools you used, with zero tip calls.
