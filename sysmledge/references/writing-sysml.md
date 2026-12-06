@@ -1,6 +1,8 @@
-# Writing SysML for SysMLEdge (sysmledge 1.0.1)
+# Writing SysML for SysMLEdge (sysmledge 1.3.0)
 
 Part of sysmledge; its SKILL.md rules govern.
+
+How much to put in the model is in the skill's How much detail section (product playbook `good-model`).
 
 The text in `delta_sysml` and `replaceFile`, as main 761085f8 accepts it. The projection parses with the pinned ANTLR grammar (submodule `vendor/sysml-v2-grammar` at 14b0d7a2, v2026.08.1, OMG release 2026-08) and falls back to a regex scan per file on a parse error. `validateModel` uses sysml-v2-lsp 0.39.0; `dryRun` only trial-builds. Sources: playbooks `propose-a-change`, `errors`, `workflow` (topic `guide`), and docs/validation.md. Cite those; do not restate them.
 

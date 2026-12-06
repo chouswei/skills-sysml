@@ -4,13 +4,15 @@ description: >-
   Use for SysML v2 desk, model or MCP work on the SysMLEdge product face: which
   MCP to call (the face rule), bind and read a desk, scaffold a new house tree
   under sysml-models/, stage (stageEdit / stageDelta), dryRun, validateModel,
-  human-gated Save (saveDesk), STALE and reproject, backup export, lanes, and writing SysML that SysMLEdge accepts. Product skill
+  human-gated Save (saveDesk), STALE and reproject, backup export, lanes, how much detail to model, and writing SysML that SysMLEdge accepts. Product skill
   (SysMLEdge).
 metadata:
   pattern: pipeline
-  version: 1.2.0
+  version: 1.3.0
 ---
-# SysMLEdge (v1.2.0)
+# SysMLEdge (v1.3.0)
+
+1.3.0 adds the How much detail rule (SysMLEdge playbook `good-model`, 2.4.0).
 
 
 **Truth:** the repo's `playbooks/` (also through `guide`), `docs/`, and `src/mcp/tool-descriptions.ts`, at https://github.com/<github-owner>/SysMLEdge. Its `AGENTS.md` is the product contract for tool behaviour; where this skill and AGENTS.md differ on tool behaviour, AGENTS.md wins and the difference is a skill bug. The source-of-truth frame below follows the owner.
@@ -22,7 +24,7 @@ metadata:
 | Bind, read, or STALE on an existing desk | Bind and read |
 | Who may use the desk, and who may Save | Desk access |
 | New house tree under `sysml-models/` | Blank project; references/new-project.md |
-| Change the model | Change loop; references/writing-sysml.md |
+| Change the model | Change loop; How much detail; references/writing-sysml.md |
 | After a Save: STALE, reproject, backup export | Reproject; Backup to your repo |
 
 ## Face rule (stated once)
@@ -89,7 +91,25 @@ rev_status → stageEdit / stageDelta (dryRun) → validateModel {id} → review
 2. Typed edit: `stageEdit`. Plain change: `stageDelta` with `delta_sysml` (it saves as `applied/<id>.sysml`). Whole-file replace (the permanent text-import route): `stageDelta` with `replaceFile` (only `models/…` or top-level `applied/*.sysml`) plus `expectedFileSha`, taken from `rev_status` `files[]`. A stale sha is refused, so read it again.
 3. `stageDelta` (or `stageEdit`) with `dryRun` true trial-builds the change and writes nothing. It runs **no** model check: `wouldSave` true means the ship builds, not that it validates. Run `validateModel` with the proposal `id` once for that proposal (about 15 s). Neither is a Save permit. Skipped validation is not a pass. The validation Save gate exists but is off.
 4. Ask for a Save permit in chat. Save needs a human's own yes in this chat from someone who may Save on this desk: the owner, an editor who joined by account or invite key, or a ticket holder (`repo_ticket` editor) on its own desk. A viewer gets `ROLE_DENIED`. A relayed or quoted yes never counts. Then `saveDesk {ids:[<id>], confirmHumanSave:true}`. `saveDesk` with `ids:[]` refuses `SAVE_EMPTY` unless a pending `.sysmledge/desk-access.json` is the only thing to commit; for a model change, pass the staged ids.
-The text rules for `delta_sysml` and `replaceFile` are in references/writing-sysml.md.
+The text rules for `delta_sysml` and `replaceFile` are in references/writing-sysml.md. How much to put in the model is in How much detail, which follows the product playbook `good-model`.
+
+## How much detail
+Advice from the product playbook `good-model` (section 3, playbook 2.4.0), not a product rule. Too much detail wastes tokens. Too little lets an agent guess, and the design drifts.
+
+- Model every decision; leave out what can be derived. If two engineers could choose differently (an interface, a limit, a mode, or which requirement wins), put it in the model, or an agent guesses. If any competent coder would write it the same way (loops, getters, message wording, file layout inside one module), leave it out: it only costs tokens.
+- Put detail where a wrong guess hurts: interfaces, constraints and requirements in full. Inside a part, write only what it has to guarantee.
+- An agent should read a slice, not the whole model: the part def, its ports, and the requirements traced to it. `satisfy` and `verify` links make that slice possible.
+- Reuse raises the level. A def used many times earns detail; a one-off can stay rough.
+- Drift tunes the level. When generated code gets something wrong, add exactly that fact to the model. A modelled fact the code never uses is a candidate to cut.
+
+By kind:
+
+- Hardware and circuits: values, units, tolerances, ratings and pin-level interfaces in full. Internal topology stays a sketch unless the agent is choosing parts.
+- Firmware: states, timing, register or protocol contracts and failure modes in full. Code structure stays out.
+- Software and services: APIs, data types, error cases and who calls whom. Algorithms stay out unless the algorithm is the requirement.
+- Physics and calculations: equations, assumptions and valid ranges, as `calc def` and `constraint def`.
+- Mechanical parts: envelope, mounting, interfaces, and thermal or load limits. Geometry stays in CAD.
+- Requirements: always a measurable condition and a trace, in every domain.
 
 ## Reproject
 AGENTS.md is the contract; in plain words:
