@@ -9,9 +9,11 @@ description: >-
   not this skill.
 metadata:
   pattern: pipeline
-  version: 1.1.2
+  version: 1.2.0
 ---
-# SysML routing (v1.1.2)
+# SysML routing (v1.2.0)
+
+1.2.0 (2026-12-08) follows SysMLEdge good-model 2.6.0: the traceability row no longer lists `refine` as v2 file syntax.
 
 Pick one path, then open that skill. Do not invent a third host or a second SSOT. Each repo declares its SSOT mode in its repo skills: repo-SSOT (repo SysML canonical, desk a projection) or SysMLEdge (hosted graph is the working truth, repo SysML the backup). No mode declared: ask the owner (sysmledge).
 
@@ -37,7 +39,7 @@ House-tree scaffolding lives in [sysmledge](../sysmledge/SKILL.md) (references/n
 | P&ID / SFILES / GGILES graph → SysML | sfiles-pydexpi-sysml-bridge (the `sfiles-pydexpi-sysml-bridge` skill, if installed) | generic bridge |
 | Track SysML work on Trello | trello-mcp-sysml-tracking | generic |
 | Diagram format unclear | diagram-routing (the `diagram-routing` skill, if installed) | generic |
-| v2 `satisfy` / `allocate` / `refine` file syntax in a house model | Cursor-pack `sysml-traceability` | pack; not in this shared pool |
+| v2 `satisfy` / `allocate` / nested requirement usage file syntax in a house model (v2 has no `refine` keyword) | Cursor-pack `sysml-traceability` | pack; not in this shared pool |
 
 ## Defaults
 
