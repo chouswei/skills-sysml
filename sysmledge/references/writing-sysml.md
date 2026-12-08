@@ -1,8 +1,8 @@
-# Writing SysML for SysMLEdge (sysmledge 1.3.0)
+# Writing SysML for SysMLEdge (sysmledge 1.4.0)
 
 Part of sysmledge; its SKILL.md rules govern.
 
-How much to put in the model is in the skill's How much detail section (product playbook `good-model`).
+How much to put in the model is in the skill's How much detail section (product playbook `good-model`). How to write each requirement is in its Writing requirements section (good-model 2.6.0, 2026-12-08).
 
 The text in `delta_sysml` and `replaceFile`, as main 761085f8 accepts it. The projection parses with the pinned ANTLR grammar (submodule `vendor/sysml-v2-grammar` at 14b0d7a2, v2026.08.1, OMG release 2026-08) and falls back to a regex scan per file on a parse error. `validateModel` uses sysml-v2-lsp 0.39.0; `dryRun` only trial-builds. Sources: playbooks `propose-a-change`, `errors`, `workflow` (topic `guide`), and docs/validation.md. Cite those; do not restate them.
 
@@ -12,6 +12,6 @@ The text in `delta_sysml` and `replaceFile`, as main 761085f8 accepts it. The pr
 - **Specialization:** `:>` is subclassification between defs (`part def Car :> Vehicle;`) and subsetting between usages (`part wheel :> parts;`). `:>>` is redefinition (`attribute :>> mass = 1200 [kg];`). `:` is feature typing (`part engine : Engine;`). `::>` is a reference subset (`ref`). Keywords `specializes`, `subsets`, `redefines`, `typed by` and `references` are the same.
 - **Reopened packages:** reopening a package in another ship file is allowed. A named direct member declared in two or more files, of any kind, is `cue_conflict|member Q=2` (`MERGE_PREFLIGHT`). Package headers (visibility, short name, alias) must match. Docs and imports may differ. To change an existing member, use `replaceFile`, not a delta. This is a SysMLEdge rule; see docs/validation.md.
 - **Units:** type physical quantities with the preloaded ISQ/SI (`attribute mass : ISQ::MassValue = 1200 [SI::kg];`). Never use `String = "TBD"` for one. Preload is ISQ and SI only, and `libs/` is never shipped, so the text must be self-contained under `models/` apart from that preload.
-- **No invented keywords** (`implement`, `realize`). Plans use `allocate`, and requirements use `satisfy` (playbook `workflow`).
+- **No invented keywords** (`implement`, `realize`, and the SysML v1 `derive`, `refine`, `trace`). Plans use `allocate`, and requirements use `satisfy` (playbook `workflow`). A requirement carries `subject`, `doc`, `assume`/`require constraint` and `attribute requirementId`; a `verification def` checks it (SKILL.md, Writing requirements).
 - **Expressions (grammar 2026.08):** official precedence (`**`/`^` bind tighter than `*` and associate to the right; `if a ? b else c` ends the expression). Trailing commas in `[...]` and `#(...)` are accepted, but empty `a[]` is not.
 - **Check before asking for a Save:** `stageDelta` `dryRun` (build), then `validateModel {id}` (checks). Read `validateModel`'s diagnostics; `ambiguous-namespace-name` means a duplicate member.
