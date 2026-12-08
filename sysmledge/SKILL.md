@@ -8,11 +8,13 @@ description: >-
   (SysMLEdge).
 metadata:
   pattern: pipeline
-  version: 1.3.0
+  version: 1.4.0
 ---
-# SysMLEdge (v1.3.0)
+# SysMLEdge (v1.4.0)
 
 1.3.0 adds the How much detail rule (SysMLEdge playbook `good-model`, 2.4.0).
+
+1.4.0 (2026-12-08) adds Writing requirements and follows SysMLEdge good-model 2.6.0.
 
 
 **Truth:** the repo's `playbooks/` (also through `guide`), `docs/`, and `src/mcp/tool-descriptions.ts`, at https://github.com/<github-owner>/SysMLEdge. Its `AGENTS.md` is the product contract for tool behaviour; where this skill and AGENTS.md differ on tool behaviour, AGENTS.md wins and the difference is a skill bug. The source-of-truth frame below follows the owner.
@@ -94,7 +96,7 @@ rev_status → stageEdit / stageDelta (dryRun) → validateModel {id} → review
 The text rules for `delta_sysml` and `replaceFile` are in references/writing-sysml.md. How much to put in the model is in How much detail, which follows the product playbook `good-model`.
 
 ## How much detail
-Advice from the product playbook `good-model` (section 3, playbook 2.4.0), not a product rule. Too much detail wastes tokens. Too little lets an agent guess, and the design drifts.
+Advice from the product playbook `good-model` (section 3, playbook 2.6.0), not a product rule. Too much detail wastes tokens. Too little lets an agent guess, and the design drifts.
 
 - Model every decision; leave out what can be derived. If two engineers could choose differently (an interface, a limit, a mode, or which requirement wins), put it in the model, or an agent guesses. If any competent coder would write it the same way (loops, getters, message wording, file layout inside one module), leave it out: it only costs tokens.
 - Put detail where a wrong guess hurts: interfaces, constraints and requirements in full. Inside a part, write only what it has to guarantee.
@@ -133,6 +135,17 @@ A client timeout does not mean the Save failed (seen twice 2026-10-25: timeout, 
 - **Lanes:** every desk has one desk owner. A platform bot builds the product and does not tend desks. A platform bot never edits or repairs another desk owner's desk: a desk defect goes to its desk owner, and a product defect becomes a SysMLEdge bug.
 - **Fallback agent:** read tools only (`rev_status`, `ask`, `gql`, `pin_map`, `validateModel`, `presentSystem`, `preview`, `guide`). It never stages, Saves or reprojects.
 - **Humans work through bots.** Never ask a human to run ops CLI or ssh.
+
+## Writing requirements
+From the product playbook `good-model` 2.6.0 (repo path `playbooks/good-model.md`, section 7, with a worked example). Sources: OMG SysML v2 7.21 and 7.24; INCOSE Writing Requirements C5, R19, R30.
+
+- One claim per requirement. "and", "or" or "unless" in the text means split it into nested subrequirements.
+- Declare a `subject` on every requirement; a nested one shares its parent's.
+- Shall text in `doc`, the reason in a second `doc` line, never inside the shall text. Conditions go in `assume constraint`, obligations in `require constraint`.
+- Verification is a `verification def` with `objective { verify X; }` and `metadata VerificationMethod` (`inspect`, `analyze`, `demo` or `test`), planned when the requirement is written. A check is never written as a requirement.
+- `satisfy` is a design claim that still needs a verify. It never means built; leave build state unset until there is evidence.
+- Prefer `:>` or nesting over `#derivation`. State boilerplate once in one requirement and cite it; never repeat it.
+- House IDs stay in `attribute requirementId`, not a short name `<'R-1'>`. This departs from the spec on purpose, because the product reads that attribute.
 
 ## Backup to your repo (0.6.0)
 The face never pushes or fetches.
