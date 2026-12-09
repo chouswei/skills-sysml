@@ -71,7 +71,7 @@ Both must agree on **who connects to whom** and **which port**.
 
 - `classDef` for office / field / terminal (semantics still in model)
 - `%%{init: ...}%%` for `fontSize`, `nodeSpacing`, `rankSpacing` — match project siblings
-- Themed SVG export: pretty-mermaid (the `pretty-mermaid` skill, if installed) **after** `mmdc` pass
+- Themed SVG export: mermaid (the `mermaid` skill, if installed; Themed or ASCII export) **after** `mmdc` pass
 
 ---
 

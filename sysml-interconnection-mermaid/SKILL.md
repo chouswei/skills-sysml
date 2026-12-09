@@ -6,9 +6,11 @@ description: >-
   for these projects; not for stakeholder D2 SVGs or general Mermaid authoring.
 metadata:
   pattern: pipeline
-  version: "1.0.3"
+  version: "1.0.4"
 ---
 # SysML interconnection view (Mermaid)
+
+1.0.4 (2026-12-09): the themed SVG export line in references/layout-and-labels.md now points to mermaid; the pretty-mermaid redirect stub was removed.
 
 **Project primary** for IBD-style deploy / wiring figures in these projects.
 
