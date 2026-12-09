@@ -9,9 +9,11 @@ description: >-
   not this skill.
 metadata:
   pattern: pipeline
-  version: 1.2.0
+  version: 1.2.2
 ---
-# SysML routing (v1.2.0)
+# SysML routing (v1.2.2)
+
+1.2.2 (2026-12-09): the board-tracking row points to the lane's own tracker skill, not to a skill outside this pack.
 
 1.2.0 (2026-12-08) follows SysMLEdge good-model 2.6.0: the traceability row no longer lists `refine` as v2 file syntax.
 
@@ -37,7 +39,7 @@ House-tree scaffolding lives in [sysmledge](../sysmledge/SKILL.md) (references/n
 | Recheck leftover softs after a follow-up PR | [runtime-vs-sysml-soft-recheck](../runtime-vs-sysml-soft-recheck/SKILL.md) | generic |
 | IBD / wiring figure in a report | [sysml-interconnection-mermaid](../sysml-interconnection-mermaid/SKILL.md) | house viz (via diagram-routing) |
 | P&ID / SFILES / GGILES graph → SysML | sfiles-pydexpi-sysml-bridge (the `sfiles-pydexpi-sysml-bridge` skill, if installed) | generic bridge |
-| Track SysML work on Trello | trello-mcp-sysml-tracking | generic |
+| Track SysML work on a team board | the lane's own tracker skill, named in the repo's AGENTS.md (not part of this pack) | lane |
 | Diagram format unclear | diagram-routing (the `diagram-routing` skill, if installed) | generic |
 | v2 `satisfy` / `allocate` / nested requirement usage file syntax in a house model (v2 has no `refine` keyword) | Cursor-pack `sysml-traceability` | pack; not in this shared pool |
 

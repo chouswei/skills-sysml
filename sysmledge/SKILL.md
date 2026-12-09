@@ -8,12 +8,13 @@ description: >-
   (SysMLEdge).
 metadata:
   pattern: pipeline
-  version: 1.4.0
+  version: 1.4.1
 ---
 # SysMLEdge (v1.4.0)
 
 1.3.0 adds the How much detail rule (SysMLEdge playbook `good-model`, 2.4.0).
 
+1.4.1 (2026-12-09): the archived-pin note no longer names a project.
 1.4.0 (2026-12-08) adds Writing requirements and follows SysMLEdge good-model 2.6.0.
 
 
@@ -30,7 +31,7 @@ metadata:
 | After a Save: STALE, reproject, backup export | Reproject; Backup to your repo |
 
 ## Face rule (stated once)
-**Face:** the product MCP `sysmledge` (streamable HTTP, Bearer, TLS). A MemNet tip MCP is engine plumbing and never answers product questions. MemNet is never exposed on a public face. The Foam archive pin is refused by every desk tool.
+**Face:** the product MCP `sysmledge` (streamable HTTP, Bearer, TLS). A MemNet tip MCP is engine plumbing and never answers product questions. MemNet is never exposed on a public face. An archived project's pin is refused by every desk tool.
 
 | MCP | Role | Product asks? |
 |-----|------|---------------|

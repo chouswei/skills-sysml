@@ -6,7 +6,7 @@ description: >-
   for these projects; not for stakeholder D2 SVGs or general Mermaid authoring.
 metadata:
   pattern: pipeline
-  version: "1.0.4"
+  version: "1.0.5"
 ---
 # SysML interconnection view (Mermaid)
 
@@ -132,3 +132,6 @@ After section edits: regenerate merged export if the project uses one (`merge_ma
 - architecture-diagrams -- model-first inventory
 - Diagram routing (the `diagram-routing` skill, if installed) -- Mermaid vs D2 lane
 - Diagram routing (the `diagram-routing` skill, if installed) -- general diagram choice
+
+## History
+- 1.0.5 (2026-12-09): project-specific example names in the references made generic.
