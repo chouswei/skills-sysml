@@ -8,13 +8,15 @@ description: >-
   (SysMLEdge).
 metadata:
   pattern: pipeline
-  version: 1.5.0
+  version: 1.5.1
 ---
-# SysMLEdge (v1.5.0)
+# SysMLEdge (v1.5.1)
 
 1.3.0 adds the How much detail rule (SysMLEdge playbook `good-model`, 2.4.0).
 
-1.5.0 (2026-12-10): follows SysMLEdge playbook 2.8.0 (main 1efdc922). Adds Model chapters (firmware, software, hardware) and What the engine does not check; says that `validateModel` does not check them; adds the exportDesk reply order; names the 2026-12-09.1 reference rule and the 0.45.0 engine pin.
+1.5.1 (2026-12-10): cites the SysMLEdge v0.11.0 release (tag `v0.11.0` at main 6dfb5bc, on the releases page of https://github.com/<github-owner>/SysMLEdge) instead of an unreleased main commit.
+
+1.5.0 (2026-12-10): follows SysMLEdge playbook 2.8.0. Adds Model chapters (firmware, software, hardware) and What the engine does not check; says that `validateModel` does not check them; adds the exportDesk reply order; names the 2026-12-09.1 reference rule and the 0.45.0 engine pin.
 
 1.4.1 (2026-12-09): the archived-pin note no longer names a project.
 1.4.0 (2026-12-08) adds Writing requirements and follows SysMLEdge good-model 2.6.0.
@@ -43,7 +45,7 @@ metadata:
 
 If anyone asks "which MCP?", the answer is `sysmledge`. Tip calls count as 0. Never route product traffic to the tip, and a tip hydrate or ship path stays off unless an ops owner enables it.
 
-**Tools:** use the live `tools/list` (or `guide` with no topic) as the tool list. Do not rely on a pinned list; tool names change (for example `gql` may be renamed). Written against SysMLEdge v0.6.0 (desk-access rule matches playbook 1.14.0); the Model chapters, engine and export notes were read at SysMLEdge main 1efdc922 (playbook 2.8.0). **stage** = `stageEdit` for typed edits, `stageDelta` for `delta_sysml` / `replaceFile` / `retireFiles`; **Save** = `saveDesk {ids:[<id>], confirmHumanSave:true}`. `propose` and `mergeProposal` are deprecated old names; don't use them in new work.
+**Tools:** use the live `tools/list` (or `guide` with no topic) as the tool list. Do not rely on a pinned list; tool names change (for example `gql` may be renamed). Written against SysMLEdge v0.6.0 (desk-access rule matches playbook 1.14.0); the Model chapters, engine and export notes were read at SysMLEdge release v0.11.0 (tag at main 6dfb5bc, playbook 2.8.0). **stage** = `stageEdit` for typed edits, `stageDelta` for `delta_sysml` / `replaceFile` / `retireFiles`; **Save** = `saveDesk {ids:[<id>], confirmHumanSave:true}`. `propose` and `mergeProposal` are deprecated old names; don't use them in new work.
 
 ## Source of truth (per repo)
 the source of truth depends on the repo. Each repo declares its mode in its own repo skills (`CLAUDE.md` / `AGENTS.md`). Read that declaration before you plan or stage a change.

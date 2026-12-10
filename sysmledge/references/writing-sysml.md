@@ -1,4 +1,4 @@
-# Writing SysML for SysMLEdge (sysmledge 1.5.0)
+# Writing SysML for SysMLEdge (sysmledge 1.5.1)
 
 Part of sysmledge; its SKILL.md rules govern.
 
