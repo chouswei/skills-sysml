@@ -6,7 +6,7 @@ description: >-
   for these projects; not for stakeholder D2 SVGs or general Mermaid authoring.
 metadata:
   pattern: pipeline
-  version: "1.0.5"
+  version: "1.0.6"
 ---
 # SysML interconnection view (Mermaid)
 
@@ -33,14 +33,14 @@ metadata:
 | Behaviour sequence / state machine | **No** -- Mermaid diagrams (the `mermaid` skill, if installed) behaviour refs |
 | Stakeholder architecture SVG (slides / external) | **No** -- D2 architecture (the `d2-architecture` skill, if installed) after same model inventory |
 | SysML MCP preview / validate only | **No** -- mcp-sysml-v2 |
-| Full report section prose + tables | Pair cursor-user-skills pack: `sysml-view-doc-sync` (under `~/.cursor/skills` or `~/.claude/skills`) |
+| Full report section prose + tables | Pair `system-design-report-generator` (skills-eng) |
 
 ---
 
 ## Skill stack (load order)
 
-1. **cursor-user-skills pack: `sysml-modeling-workflow`** (`~/.cursor/skills/sysml-modeling-workflow` or `~/.claude/skills/sysml-modeling-workflow`) -- if `.sysml` also changes this turn
-2. **cursor-user-skills pack: `sysml-memnet-documentation`** (`~/.cursor/skills/sysml-memnet-documentation` or `~/.claude/skills/sysml-memnet-documentation`) -- `TSK_diagram_*` wire, `typedBy`, `figure_includes` / `figure_uses`
+1. **`sysml-modeling-workflow`** (skills-sysml) -- if `.sysml` also changes this turn
+2. **`memnet-sysml-documentation`** (the MemNet skills, if installed) -- `TSK_diagram_*` wire, `typedBy`, `figure_includes` / `figure_uses`
 3. **This skill** -- interconnection pipeline below
 4. **mmdc** -- validate fenced blocks in section `.md` before done
 
@@ -108,7 +108,7 @@ After section edits: regenerate merged export if the project uses one (`merge_ma
 - [ ] `p3:edges` order: spokes -> chains -> chords
 - [ ] Legend / **Connections** table lists `link*` for traceability
 - [ ] `mmdc -i <section>.md` pass
-- [ ] MemNet `p6:settle` + report `@CLM` if serve up (sysml-view-doc-sync)
+- [ ] MemNet `p6:settle` + report `@CLM` if serve up (`system-design-report-generator`)
 
 ---
 
@@ -135,3 +135,4 @@ After section edits: regenerate merged export if the project uses one (`merge_ma
 
 ## History
 - 1.0.5 (2026-12-09): project-specific example names in the references made generic.
+- 1.0.6 (2026-12-10): pack pointers name the split repos; the two skill ids that never existed are replaced by system-design-report-generator and memnet-sysml-documentation.
