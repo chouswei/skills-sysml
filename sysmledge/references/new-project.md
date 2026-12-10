@@ -42,7 +42,7 @@ Write the text by references/writing-sysml.md: `private import` (a bare `import`
 ## Pipeline
 
 1. Scaffold the files, then add a README and a config/load list if the repo uses one (root last).
-2. Validate with SysML LSP / `sysml-v2` locally. Once on a desk, use `stageDelta` `dryRun` (build) and `validateModel` (checks).
+2. Validate with SysML LSP / `sysml-v2` locally. Once on a desk, use `stageDelta` `dryRun` (build) and `validateModel` (the engine's checks only; see SKILL.md, What the engine does not check).
 3. Content skills, one view at a time. Diagrams are viz only and never invent SSOT.
 
 ## Follow-ups
