@@ -4,15 +4,17 @@ description: >-
   Use for SysML v2 desk, model or MCP work on the SysMLEdge product face: which
   MCP to call (the face rule), bind and read a desk, scaffold a new house tree
   under sysml-models/, stage (stageEdit / stageDelta), dryRun, validateModel,
-  human-gated Save (saveDesk), STALE and reproject, backup export, lanes, how much detail to model, and writing SysML that SysMLEdge accepts. Product skill
+  human-gated Save (saveDesk), STALE and reproject, backup export, lanes, how much detail to model, which playbook chapter to read for firmware, software or hardware models, what the engine does not check, and writing SysML that SysMLEdge accepts. Product skill
   (SysMLEdge).
 metadata:
   pattern: pipeline
-  version: 1.4.1
+  version: 1.5.0
 ---
-# SysMLEdge (v1.4.0)
+# SysMLEdge (v1.5.0)
 
 1.3.0 adds the How much detail rule (SysMLEdge playbook `good-model`, 2.4.0).
+
+1.5.0 (2026-12-10): follows SysMLEdge playbook 2.8.0 (main 1efdc922). Adds Model chapters (firmware, software, hardware) and What the engine does not check; says that `validateModel` does not check them; adds the exportDesk reply order; names the 2026-12-09.1 reference rule and the 0.45.0 engine pin.
 
 1.4.1 (2026-12-09): the archived-pin note no longer names a project.
 1.4.0 (2026-12-08) adds Writing requirements and follows SysMLEdge good-model 2.6.0.
@@ -28,6 +30,7 @@ metadata:
 | Who may use the desk, and who may Save | Desk access |
 | New house tree under `sysml-models/` | Blank project; references/new-project.md |
 | Change the model | Change loop; How much detail; references/writing-sysml.md |
+| Model firmware, software or hardware, or generate from a model | Model chapters; What the engine does not check |
 | After a Save: STALE, reproject, backup export | Reproject; Backup to your repo |
 
 ## Face rule (stated once)
@@ -40,7 +43,7 @@ metadata:
 
 If anyone asks "which MCP?", the answer is `sysmledge`. Tip calls count as 0. Never route product traffic to the tip, and a tip hydrate or ship path stays off unless an ops owner enables it.
 
-**Tools:** use the live `tools/list` (or `guide` with no topic) as the tool list. Do not rely on a pinned list; tool names change (for example `gql` may be renamed). Written against SysMLEdge v0.6.0 (desk-access rule matches playbook 1.14.0). **stage** = `stageEdit` for typed edits, `stageDelta` for `delta_sysml` / `replaceFile` / `retireFiles`; **Save** = `saveDesk {ids:[<id>], confirmHumanSave:true}`. `propose` and `mergeProposal` are deprecated old names; don't use them in new work.
+**Tools:** use the live `tools/list` (or `guide` with no topic) as the tool list. Do not rely on a pinned list; tool names change (for example `gql` may be renamed). Written against SysMLEdge v0.6.0 (desk-access rule matches playbook 1.14.0); the Model chapters, engine and export notes were read at SysMLEdge main 1efdc922 (playbook 2.8.0). **stage** = `stageEdit` for typed edits, `stageDelta` for `delta_sysml` / `replaceFile` / `retireFiles`; **Save** = `saveDesk {ids:[<id>], confirmHumanSave:true}`. `propose` and `mergeProposal` are deprecated old names; don't use them in new work.
 
 ## Source of truth (per repo)
 the source of truth depends on the repo. Each repo declares its mode in its own repo skills (`CLAUDE.md` / `AGENTS.md`). Read that declaration before you plan or stage a change.
@@ -92,7 +95,7 @@ rev_status → stageEdit / stageDelta (dryRun) → validateModel {id} → review
 
 1. `rev_status` on the current rev. Stop if `rev.stale` is not false. `graph.ok` false means the desk ship does not build (hint names the `cue_conflict`), but the desk is still bound and readable and you can still repair it through stage and Save.
 2. Typed edit: `stageEdit`. Plain change: `stageDelta` with `delta_sysml` (it saves as `applied/<id>.sysml`). Whole-file replace (the permanent text-import route): `stageDelta` with `replaceFile` (only `models/…` or top-level `applied/*.sysml`) plus `expectedFileSha`, taken from `rev_status` `files[]`. A stale sha is refused, so read it again.
-3. `stageDelta` (or `stageEdit`) with `dryRun` true trial-builds the change and writes nothing. It runs **no** model check: `wouldSave` true means the ship builds, not that it validates. Run `validateModel` with the proposal `id` once for that proposal (about 15 s). Neither is a Save permit. Skipped validation is not a pass. The validation Save gate exists but is off.
+3. `stageDelta` (or `stageEdit`) with `dryRun` true trial-builds the change and writes nothing. It runs **no** model check: `wouldSave` true means the ship builds, not that it validates. Run `validateModel` with the proposal `id` once for that proposal (about 15 s). It runs the pinned engine's name and lint checks only; a clean result does not cover the items in What the engine does not check, so do those by hand. Neither is a Save permit. Skipped validation is not a pass. The validation Save gate exists but is off.
 4. Ask for a Save permit in chat. Save needs a human's own yes in this chat from someone who may Save on this desk: the owner, an editor who joined by account or invite key, or a ticket holder (`repo_ticket` editor) on its own desk. A viewer gets `ROLE_DENIED`. A relayed or quoted yes never counts. Then `saveDesk {ids:[<id>], confirmHumanSave:true}`. `saveDesk` with `ids:[]` refuses `SAVE_EMPTY` unless a pending `.sysmledge/desk-access.json` is the only thing to commit; for a model change, pass the staged ids.
 The text rules for `delta_sysml` and `replaceFile` are in references/writing-sysml.md. How much to put in the model is in How much detail, which follows the product playbook `good-model`.
 
@@ -114,12 +117,35 @@ By kind:
 - Mechanical parts: envelope, mounting, interfaces, and thermal or load limits. Geometry stays in CAD.
 - Requirements: always a measurable condition and a trace, in every domain.
 
+## Model chapters
+Read the chapter by slug (`guide` topic) before you model or generate; do not copy it into the model or the brief.
+
+| When | Chapter (order) |
+|------|-----------------|
+| Modelling firmware or a software service: interfaces, layouts, units, states, timing, failure modes, operations | `software-firmware-model` (37) |
+| Code will be written from the model, or you record build state, verification, decisions or code trace | `model-as-compiler-input` (38) |
+| Modelling hardware: parts, pins, ratings, budgets, variants, open decisions, a test rig | `hardware-model` (39) |
+
+Hardware, in order (from `hardware-model`; advice, not a server rule):
+1. **Classify the part first.** `Maturity { specified; designed; built }` is a typed attribute on the part def. There is no unset literal: unknown means leave it unset, then stop and name the part. `built` needs a revision and a source, and never means verified; a `verification def` does that.
+2. **Rig role** `RigRole { deviceUnderTest; emulated }` goes on the usage inside a rig configuration, never on the def. An `emulated` part needs an s-domain plant model.
+3. **Source and Open are metadata** (`@Source`, `@Open`). Reuse `partNumber` for identity. A sub-board may differ from its parent; the weakest maturity wins for generation.
+4. **Every value has a source or stays unset.** A fact that sits only in `doc` text is not in the model.
+
+Firmware and software: its rules are in the two chapters above. Time units are `s`, `min`, `h` and `d` only; `ms` and `us` need a house units package declared once.
+
+Done when: you named the chapter you followed, and its "Review before you generate" list is checked by hand.
+
+## What the engine does not check
+The pinned engine (`sysml-v2-lsp` 0.45.0, behind `validateModel`) does not check: a unit of the wrong dimension or an unknown unit; value ranges; budgets and ratings; duplicate pins or reference designators; a quantity that exists only in `doc` text; or hardware-in-the-loop stability and sample rate. The SE-HW and SE-MCI checks for these are planned, with build state unset. Never say `validateModel` catches them, and never report one of them as checked because `validateModel` was clean. Check each by hand from the chapter's review list, and say that you did.
+
 ## Reproject
 AGENTS.md is the contract; in plain words:
 - One chat permit is Save plus this-session reproject (default). `saveDesk` defaults `reproject` to true (it queues this session's rebuild; see `rev_status.rebuild`): this session's `rev.sha` moves to the new commit and STALE clears here.
 - Escape: `saveDesk(reproject=false)` leaves this session STALE until the agent calls human-gated `reproject` (`confirmHumanReproject=true`) after another chat permit.
 - Other open sessions stay on their old `rev.sha` and STALE-refuse until their own reproject, which is human-gated too. Never auto-reproject without that chat permit; never set `confirmHumanReproject` on your own.
 - STALE is the sync alarm, not a file-watcher.
+- A graph built by an older builder version reads STALE with `staleReasons` including `builder_version` (the current builder is 2026-12-09.1); reproject after a chat yes.
 - Automatic reproject refreshes only the merging session. Whether the live deploy matches these defaults is UNKNOWN until verified on a real merge; report what `rev_status` shows.
 
 ## Save client timeout (saveDesk / mergeProposal)
@@ -151,6 +177,7 @@ From the product playbook `good-model` 2.6.0 (repo path `playbooks/good-model.md
 ## Backup to your repo (0.6.0)
 The face never pushes or fetches.
 1. `exportDesk`, then decode `zipBase64` and unzip at the clone root (entries are `sysml-models/…`), replacing `sysml-models/`. The zip also carries unmerged `sysml-models/proposals/`, which are not the model, so keep or drop them per the repo's rule. The zip does not carry `.sysmledge/desk-access.json`.
+   The reply puts the small fields first (`projectId`, `rev.sha`, `rev.stale`, `sha256`, `zipBytes`, `base64Chars`), then `files`, with `zipBase64` last. It has no `implementProgress`; read that from `rev_status`. A client that shows only a head and a tail of a large reply can read `zipBytes` and `sha256` from the head. Then read the full-text file it points to, decode `zipBase64`, and check the decoded length against `zipBytes` and the zip's sha256 against `sha256`.
 2. Commit, push and open a PR with your own git login; the owner merges it.
 3. Repo → desk has no pull: stage each changed file with `stageDelta {replaceFile, expectedFileSha}` (sha from `rev_status {detail:"full"}` `files[]`), then `saveDesk`. `reproject {pull}` refuses `PULL_REMOVED`; `stageDesk` with a git URL is refused. A desk git remote is designed (desk-as-git-remote.md, U1) but **not built**; don't promise a URL.
 
