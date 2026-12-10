@@ -8,7 +8,7 @@ Agent Skills for Cursor and Claude Code. Each folder holds one skill (`<name>/SK
 
 Symlink a skill folder into `~/.cursor/skills/` and/or `~/.claude/skills/`, or use a project-level `.cursor/skills/` or `.claude/skills/` folder. Do not clone this repo over an existing skills folder.
 
-## Skills (28)
+## Skills (29)
 
 - `gql-path-patterns`
 - `graph-query-language`
@@ -18,6 +18,7 @@ Symlink a skill folder into `~/.cursor/skills/` and/or `~/.claude/skills/`, or u
 - `runtime-vs-sysml-soft-recheck`
 - `ssot-lock-gap-review`
 - `sysml-behaviour-generator`
+- `sysml-common-library`
 - `sysml-connections`
 - `sysml-decomposition`
 - `sysml-ecad-alignment`
