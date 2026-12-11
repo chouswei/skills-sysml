@@ -1,14 +1,17 @@
 ---
 name: sysml-interconnection-mermaid
 description: >-
+  Tool developers only (a bot that develops the tool and cannot use Atelier or SysMLEdge): 
   Use when drawing SysML deployment interconnection / wiring Mermaid flowcharts
   (IBD-style) for in-repo reports: MemNet placement -> outputs/** -> mmdc. Primary
   for these projects; not for stakeholder D2 SVGs or general Mermaid authoring.
 metadata:
   pattern: pipeline
-  version: "1.0.6"
+  version: "1.0.7"
 ---
 # SysML interconnection view (Mermaid)
+
+**Audience: only for a bot that develops the tool and cannot use Atelier or SysMLEdge. Every other bot uses Atelier for memory and SysMLEdge for models.**
 
 1.0.4 (2026-12-09): the themed SVG export line in references/layout-and-labels.md now points to mermaid; the pretty-mermaid redirect stub was removed.
 
@@ -134,5 +137,6 @@ After section edits: regenerate merged export if the project uses one (`merge_ma
 - Diagram routing (the `diagram-routing` skill, if installed) -- general diagram choice
 
 ## History
+- 1.0.7 (2026-12-11): marked for tool developers only, with an audience line and a description prefix (owner card t529s2479).
 - 1.0.5 (2026-12-09): project-specific example names in the references made generic.
 - 1.0.6 (2026-12-10): pack pointers name the split repos; the two skill ids that never existed are replaced by system-design-report-generator and memnet-sysml-documentation.
