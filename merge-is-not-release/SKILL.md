@@ -3,7 +3,7 @@ name: merge-is-not-release
 description: Use when you own a repo and have just merged a PR, or are about to bump a version, push a tag, publish a GitHub release or upload a package. A merge is not a release; cut one only when the owner asks.
 metadata:
   pattern: rule
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Merge is not a release
@@ -15,6 +15,7 @@ metadata:
 - Cut only the release they named (version, repo, channel). One ask is one release; it does not cover later merges.
 - Follow the repo's own versioning law (for example its ROADMAP or release notes) for the number.
 - Report the tag, release link and package version back to whoever asked.
+- If the product has a pre-rollout sandbox exam, run it before the rollout and cite the result in the rollout request.
 
 ## After a merge, instead
 
@@ -27,3 +28,6 @@ metadata:
 1. Did the owner ask for this release, in their own words, in this chain?
 2. Is it the version and repo they named?
 3. If either answer is no, stop and ask.
+
+## History
+- 1.0.1 (2026-12-18): when the owner asks for a release, run the product's pre-rollout sandbox exam if it has one, and cite the result in the rollout request.
