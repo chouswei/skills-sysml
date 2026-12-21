@@ -8,9 +8,11 @@ description: >-
   (SysMLEdge).
 metadata:
   pattern: pipeline
-  version: 1.5.1
+  version: 1.5.2
 ---
-# SysMLEdge (v1.5.1)
+# SysMLEdge (v1.5.2)
+
+1.5.2: adds Client install (inkmiragian): run the local client with `npx inkmiragian@latest`, its README commands, and the Datumleaf part (read-only, no login).
 
 1.3.0 adds the How much detail rule (SysMLEdge playbook `good-model`, 2.4.0).
 
@@ -182,6 +184,18 @@ The face never pushes or fetches.
    The reply puts the small fields first (`projectId`, `rev.sha`, `rev.stale`, `sha256`, `zipBytes`, `base64Chars`), then `files`, with `zipBase64` last. It has no `implementProgress`; read that from `rev_status`. A client that shows only a head and a tail of a large reply can read `zipBytes` and `sha256` from the head. Then read the full-text file it points to, decode `zipBase64`, and check the decoded length against `zipBytes` and the zip's sha256 against `sha256`.
 2. Commit, push and open a PR with your own git login; the owner merges it.
 3. Repo → desk has no pull: stage each changed file with `stageDelta {replaceFile, expectedFileSha}` (sha from `rev_status {detail:"full"}` `files[]`), then `saveDesk`. `reproject {pull}` refuses `PULL_REMOVED`; `stageDesk` with a git URL is refused. A desk git remote is designed (desk-as-git-remote.md, U1) but **not built**; don't promise a URL.
+
+## Client install (inkmiragian)
+Use when a repo needs the local inkmiragian client: an MCP server over stdio plus a thin CLI that links the repo to the online desks (SysMLEdge, and Datumleaf read-only).
+1. Run it with `npx inkmiragian@latest <command>`. `inkmiragian --help`, `-h` and `help [command]` print usage on stdout and exit 0.
+2. Commands (README on main):
+   - `inkmiragian mcp`: MCP server over stdio; agent config `{"command": "inkmiragian", "args": ["mcp"]}`.
+   - `inkmiragian auth login` (device sign-in), `auth login --with-token --desk sysmledge --face https://<face> [--project <id>]` (desk key on stdin), `auth logout | status | switch | refresh`.
+   - `inkmiragian desk list | status|diff <desk> <file> | pull <desk> [files...|--all] [--dry-run] | call <desk> <tool> [argsJson]`.
+   - `inkmiragian stamp verify [files...]`: local only, no key, no network.
+3. Datumleaf part: `inkmiragian desk call datumleaf <read tool>`, for example `inkmiragian desk call datumleaf cite '{...}'`. It needs no login and sends no credential. Only its 9 public read tools are relayed; `prepare_write`, `submit_write` and unknown tools refuse `notReadOnly`. `desk status|diff|pull` on it refuse (`emptyExport`) and write nothing.
+
+Checks: `npx inkmiragian@latest --help` exits 0 and lists `datumleaf` as public and read-only; `desk pull` writes only on a new `desk-pull/<rev>` branch plus a PR, and the owner merges; never print a token or a desk ticket.
 
 ## Coordinator with workers and movement limits
 1. Put `sysmledge` and `projectId@rev.sha` in every worker prompt; workers pass `projectId` on every call and use product tools only.
