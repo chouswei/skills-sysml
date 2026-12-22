@@ -8,9 +8,11 @@ description: >-
   (SysMLEdge).
 metadata:
   pattern: pipeline
-  version: 1.5.2
+  version: 1.5.3
 ---
-# SysMLEdge (v1.5.2)
+# SysMLEdge (v1.5.3)
+
+1.5.3: Client install (inkmiragian) adds token storage: the file fallback when no usable keychain exists, and when to set `INKMIRAGIAN_KEYCHAIN` to `keychain`, `file` or `off`.
 
 1.5.2: adds Client install (inkmiragian): run the local client with `npx inkmiragian@latest`, its README commands, and the Datumleaf part (read-only, no login).
 
@@ -194,6 +196,11 @@ Use when a repo needs the local inkmiragian client: an MCP server over stdio plu
    - `inkmiragian desk list | status|diff <desk> <file> | pull <desk> [files...|--all] [--dry-run] | call <desk> <tool> [argsJson]`.
    - `inkmiragian stamp verify [files...]`: local only, no key, no network.
 3. Datumleaf part: `inkmiragian desk call datumleaf <read tool>`, for example `inkmiragian desk call datumleaf cite '{...}'`. It needs no login and sends no credential. Only its 9 public read tools are relayed; `prepare_write`, `submit_write` and unknown tools refuse `notReadOnly`. `desk status|diff|pull` on it refuse (`emptyExport`) and write nothing.
+4. Token storage: `auth login` keeps the token in the OS keychain. With no usable keychain, it falls back to a 0600 file under a 0700 folder and prints one notice on stderr; that notice is expected, not an error. Set `INKMIRAGIAN_KEYCHAIN` only to change this:
+   - unset or `auto`: keychain when usable, otherwise the file (default).
+   - `keychain`: keychain only; with no usable keychain the login refuses with `noKeychain`. Use it where a token must never land in a file.
+   - `file` or `off`: always the file, with no notice. Use it when the fallback is intended and the notice is unwanted.
+   Datumleaf reads need no login and no token, so they work with no keychain.
 
 Checks: `npx inkmiragian@latest --help` exits 0 and lists `datumleaf` as public and read-only; `desk pull` writes only on a new `desk-pull/<rev>` branch plus a PR, and the owner merges; never print a token or a desk ticket.
 
