@@ -8,9 +8,9 @@ description: >-
   (SysMLEdge).
 metadata:
   pattern: pipeline
-  version: 1.5.3
+  version: 1.5.4
 ---
-# SysMLEdge (v1.5.3)
+# SysMLEdge (v1.5.4)
 
 1.5.3: Client install (inkmiragian) adds token storage: the file fallback when no usable keychain exists, and when to set `INKMIRAGIAN_KEYCHAIN` to `keychain`, `file` or `off`.
 
@@ -185,6 +185,7 @@ The face never pushes or fetches.
 1. `exportDesk`, then decode `zipBase64` and unzip at the clone root (entries are `sysml-models/…`), replacing `sysml-models/`. The zip also carries unmerged `sysml-models/proposals/`, which are not the model, so keep or drop them per the repo's rule. The zip does not carry `.sysmledge/desk-access.json`.
    The reply puts the small fields first (`projectId`, `rev.sha`, `rev.stale`, `sha256`, `zipBytes`, `base64Chars`), then `files`, with `zipBase64` last. It has no `implementProgress`; read that from `rev_status`. A client that shows only a head and a tail of a large reply can read `zipBytes` and `sha256` from the head. Then read the full-text file it points to, decode `zipBase64`, and check the decoded length against `zipBytes` and the zip's sha256 against `sha256`.
 2. Commit, push and open a PR with your own git login; the owner merges it.
+   Box CI is scoped by what the PR changes. Check first: if `git diff --name-only <base>...<head>` lists only paths under `sysml-models/` and `.desk-rev`, the PR is a model-only export PR, and box CI runs just the model and SysML checks (tests that read `sysml-models/`, `test_sysml_*`, SSOT-to-code tests and the like). If it lists any other path, the PR is a code PR (a mixed PR counts as a code PR), and it runs every `.github/workflows` job as written.
 3. Repo → desk has no pull: stage each changed file with `stageDelta {replaceFile, expectedFileSha}` (sha from `rev_status {detail:"full"}` `files[]`), then `saveDesk`. `reproject {pull}` refuses `PULL_REMOVED`; `stageDesk` with a git URL is refused. A desk git remote is designed (desk-as-git-remote.md, U1) but **not built**; don't promise a URL.
 
 ## Client install (inkmiragian)
@@ -222,3 +223,6 @@ tip-as-host · tip-as-face · MemNet on a public face · tunnel localhost as the
 
 ## Done when
 Report the face, `projectId`, `rev.sha`, `rev.stale`, `graph.ok` and the tools you used, with zero tip calls.
+
+## History
+- 1.5.4: Backup to your repo step 2 scopes box CI by what the export PR changes: a model-only export PR (only `sysml-models/` and `.desk-rev`) runs just the model and SysML checks; any PR that changes code, mixed PRs included, runs every workflow job as written (owner rule 2026-12-22).
