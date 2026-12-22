@@ -8,8 +8,9 @@ Agent Skills for Cursor and Claude Code. Each folder holds one skill (`<name>/SK
 
 Symlink a skill folder into `~/.cursor/skills/` and/or `~/.claude/skills/`, or use a project-level `.cursor/skills/` or `.claude/skills/` folder. Do not clone this repo over an existing skills folder.
 
-## Skills (29)
+## Skills (30)
 
+- `agent-prose-audit`
 - `gql-path-patterns`
 - `graph-query-language`
 - `merge-is-not-release`
