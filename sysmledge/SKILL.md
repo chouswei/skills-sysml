@@ -8,9 +8,9 @@ description: >-
   (SysMLEdge).
 metadata:
   pattern: pipeline
-  version: 1.5.7
+  version: 1.5.8
 ---
-# SysMLEdge (v1.5.7)
+# SysMLEdge (v1.5.8)
 
 1.5.3: Client install (inkmiragian) adds token storage: the file fallback when no usable keychain exists, and when to set `INKMIRAGIAN_KEYCHAIN` to `keychain`, `file` or `off`.
 
@@ -127,8 +127,9 @@ Variants that share the same parts:
 
 - When variants share the same parts, model the shared parts once in an abstract part def, and have each variant specialise it with `:>`, adding only its own extras.
 - Do not duplicate identical parts or links in per-variant context packages; move them into the shared def.
-- Keep external parts (for example a plant network switch) outside the shared def, and connect them from the context.
-- Draw one sheet for the shared def plus a small delta sheet per variant that shows only what it adds, with externals outside the boundary, rather than drawing each variant flat.
+- The shared def declares its boundary ports (for example a data uplink or utilities in), each bound to the matching inner part's port. Keep external parts (for example a plant network switch) outside the shared def, and connect them from the context only to those boundary ports, never to a nested port inside the def.
+- Draw one sheet for the shared def plus a small delta sheet per variant that shows only what it adds, with externals outside the boundary and each line ending at a boundary port, rather than drawing each variant flat.
+- Full lesson: playbook `good-model` section 6 "Definitions and usages"; short pointers in `good-model` section 3 "How much detail" and `hardware-model` section 6 "Part identity, variants and revisions".
 
 ## Model chapters
 Read the chapter by slug (`guide` topic) before you model or generate; do not copy it into the model or the brief.
@@ -233,6 +234,7 @@ tip-as-host · tip-as-face · MemNet on a public face · tunnel localhost as the
 Report the face, `projectId`, `rev.sha`, `rev.stale`, `graph.ok` and the tools you used, with zero tip calls.
 
 ## History
+- 1.5.8: Variants that share the same parts: the shared def declares boundary ports bound to its inner parts' ports, and external parts connect only to those ports, in the model and on the delta sheet; adds pointers to the full lesson in the playbook chapters `good-model` and `hardware-model`.
 - 1.5.7: How much detail adds variants that share the same parts: one abstract shared part def that each variant specialises with `:>`, no duplicated parts or links in per-variant context packages, external parts kept outside the shared def, and one shared sheet plus a delta sheet per variant.
 - 1.5.4: Backup to your repo step 2 scopes box CI by what the export PR changes: a model-only export PR (only `sysml-models/` and `.desk-rev`) runs just the model and SysML checks; any PR that changes code, mixed PRs included, runs every workflow job as written (owner rule 2026-12-22).
 - 1.5.6: What the engine does not check, and the Model chapters done line: each item the engine skips is checked by a rerunnable check, or reported as not run, never passed silently (owner card t587s2790).
