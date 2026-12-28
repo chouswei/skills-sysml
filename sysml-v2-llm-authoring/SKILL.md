@@ -8,9 +8,9 @@ description: >-
   is syntax only; house semantic review is separate.
 metadata:
   pattern: pipeline
-  version: 1.3.0
+  version: 1.3.1
 ---
-# SysML v2 LLM authoring (v1.3.0)
+# SysML v2 LLM authoring (v1.3.1)
 
 1.3.0 (2026-12-10) follows SysMLEdge playbook 2.8.0: points to the firmware, software and hardware chapters, and says a clean syntax check does not cover units, ranges, budgets or pins.
 
@@ -25,7 +25,7 @@ One run may play four roles in order: **specifier**, **template builder**, **wri
 - MAS4SysML evaluates five task types (requirements, use cases, structure, parametrics, state machines). On their own dataset they report average syntax errors of 2.63 and semantic similarity of 0.91. These figures come from the paper's own data, not an independent check.
 
 ## Steps
-1. **Specify.** Extract the natural-language spec into a structured list: package, parts, attributes (each with units), constraints, and requirements. Also break the modelling ask into a **task tree**, with one structured task card per node: scope, elements, constraints, and dependencies. Do not invent items the spec does not state. Record gaps as open questions, not as filled values. How much to put in the model is in [sysmledge](../sysmledge/SKILL.md) (How much detail), which follows the product playbook `good-model`; the requirement rules are in [sysmledge](../sysmledge/SKILL.md) (Writing requirements). For firmware, software or hardware, read the matching playbook chapter first (`software-firmware-model`, `model-as-compiler-input`, `hardware-model`; see sysmledge, Model chapters).
+1. **Specify.** Extract the natural-language spec into a structured list: package, parts, attributes (each with units), constraints, and requirements. Also break the modelling ask into a **task tree**, with one structured task card per node: scope, elements, constraints, and dependencies. Do not invent items the spec does not state. Record gaps as open questions, not as filled values. How much to put in the model is in [sysmledge](../sysmledge/SKILL.md) (How much detail), which follows the product playbook `good-model`; the requirement rules are in [sysmledge](../sysmledge/SKILL.md) (Writing requirements). For firmware, software or hardware, read the matching playbook chapter first (`software-firmware-model`, `model-as-compiler-input`, `hardware-model`; see sysmledge, Model chapters). Before code is generated from the model, write its implicit invariants as constraints and its implicit state machines explicitly: a closed event set, every transition row, and what an unlisted event does.
 2. **Skeleton.** Build a syntactically correct SysML v2 skeleton from **fixed templates**, not free-form text. A typical shape is `package` → `part` / `requirement` → `attribute` (value and units; time units are `s`, `min`, `h`, `d` only) → `constraint`. A requirement skeleton has a `subject`, a `doc` slot for the shall text and one for the reason, `assume constraint` and `require constraint` slots, `attribute requirementId`, and a matching `satisfy` and `verification def` stub. For a configuration-ready modular family, the skeleton follows the four levels in [sysml-v2-configuration-ready](../sysml-v2-configuration-ready/SKILL.md) (domain foundation, modular architecture, technical variants, project configurations and physical individuals). The template builder must not fill values yet.
 3. **Generate bottom-up.** The writer completes the skeleton from the structured list and the task cards, **leaves first**, then parents. Fill attributes, units, constraint bodies, and requirement `doc` (one claim each; split on "and", "or" or "unless"; the reason in its own `doc`). Do not add or remove requirements, and do not change the skeleton's structure.
 4. **Syntax-check during generation.** Check each generated node with the official SysML v2 validation environment (or the repo wrapper around it). Feed every error back with its location and repair before moving on. A clean check is syntax and name resolution only; it does not cover units, ranges, budgets, pins or doc-only facts (sysmledge, What the engine does not check).
@@ -40,3 +40,6 @@ One run may play four roles in order: **specifier**, **template builder**, **wri
 - Scaffolding a SysMLEdge house tree, or desk bind / day loop → [sysmledge](../sysmledge/SKILL.md)
 
 If the SysML task is unclear, start at [sysml-routing](../sysml-routing/SKILL.md).
+
+## History
+- 1.3.1: Specify: before code is generated from the model, write its implicit invariants as constraints and its implicit state machines explicitly (owner card t587s2790).
