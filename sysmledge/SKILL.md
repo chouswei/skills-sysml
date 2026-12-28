@@ -8,9 +8,9 @@ description: >-
   (SysMLEdge).
 metadata:
   pattern: pipeline
-  version: 1.5.6
+  version: 1.5.7
 ---
-# SysMLEdge (v1.5.6)
+# SysMLEdge (v1.5.7)
 
 1.5.3: Client install (inkmiragian) adds token storage: the file fallback when no usable keychain exists, and when to set `INKMIRAGIAN_KEYCHAIN` to `keychain`, `file` or `off`.
 
@@ -123,6 +123,13 @@ By kind:
 - Mechanical parts: envelope, mounting, interfaces, and thermal or load limits. Geometry stays in CAD.
 - Requirements: always a measurable condition and a trace, in every domain.
 
+Variants that share the same parts:
+
+- When variants share the same parts, model the shared parts once in an abstract part def, and have each variant specialise it with `:>`, adding only its own extras.
+- Do not duplicate identical parts or links in per-variant context packages; move them into the shared def.
+- Keep external parts (for example a plant network switch) outside the shared def, and connect them from the context.
+- Draw one sheet for the shared def plus a small delta sheet per variant that shows only what it adds, with externals outside the boundary, rather than drawing each variant flat.
+
 ## Model chapters
 Read the chapter by slug (`guide` topic) before you model or generate; do not copy it into the model or the brief.
 
@@ -226,6 +233,7 @@ tip-as-host · tip-as-face · MemNet on a public face · tunnel localhost as the
 Report the face, `projectId`, `rev.sha`, `rev.stale`, `graph.ok` and the tools you used, with zero tip calls.
 
 ## History
+- 1.5.7: How much detail adds variants that share the same parts: one abstract shared part def that each variant specialises with `:>`, no duplicated parts or links in per-variant context packages, external parts kept outside the shared def, and one shared sheet plus a delta sheet per variant.
 - 1.5.4: Backup to your repo step 2 scopes box CI by what the export PR changes: a model-only export PR (only `sysml-models/` and `.desk-rev`) runs just the model and SysML checks; any PR that changes code, mixed PRs included, runs every workflow job as written (owner rule 2026-12-22).
 - 1.5.6: What the engine does not check, and the Model chapters done line: each item the engine skips is checked by a rerunnable check, or reported as not run, never passed silently (owner card t587s2790).
 - 1.5.5: Backup to your repo step 2: a model-only export PR carries no CHANGELOG line, code PRs keep theirs; the stamp path is `sysml-models/.desk-rev` (owner rule 2026-12-22).
