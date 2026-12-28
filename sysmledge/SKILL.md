@@ -8,9 +8,9 @@ description: >-
   (SysMLEdge).
 metadata:
   pattern: pipeline
-  version: 1.5.5
+  version: 1.5.6
 ---
-# SysMLEdge (v1.5.5)
+# SysMLEdge (v1.5.6)
 
 1.5.3: Client install (inkmiragian) adds token storage: the file fallback when no usable keychain exists, and when to set `INKMIRAGIAN_KEYCHAIN` to `keychain`, `file` or `off`.
 
@@ -140,10 +140,10 @@ Hardware, in order (from `hardware-model`; advice, not a server rule):
 
 Firmware and software: its rules are in the two chapters above. Time units are `s`, `min`, `h` and `d` only; `ms` and `us` need a house units package declared once.
 
-Done when: you named the chapter you followed, and its "Review before you generate" list is checked by hand.
+Done when: you named the chapter you followed, and its "Review before you generate" list is checked by a rerunnable check, or each item not checked is reported as not run.
 
 ## What the engine does not check
-The pinned engine (`sysml-v2-lsp` 0.45.0, behind `validateModel`) does not check: a unit of the wrong dimension or an unknown unit; value ranges; budgets and ratings; duplicate pins or reference designators; a quantity that exists only in `doc` text; or hardware-in-the-loop stability and sample rate. The SE-HW and SE-MCI checks for these are planned, with build state unset. Never say `validateModel` catches them, and never report one of them as checked because `validateModel` was clean. Check each by hand from the chapter's review list, and say that you did.
+The pinned engine (`sysml-v2-lsp` 0.45.0, behind `validateModel`) does not check: a unit of the wrong dimension or an unknown unit; value ranges; budgets and ratings; duplicate pins or reference designators; a quantity that exists only in `doc` text; or hardware-in-the-loop stability and sample rate. The SE-HW and SE-MCI checks for these are planned, with build state unset. Never say `validateModel` catches them, and never report one of them as checked because `validateModel` was clean. Check each item with a rerunnable check (a script or query over the model at the proposal's rev) and keep its printed output. An item with no such check is reported as not run, never as passed.
 
 ## Reproject
 AGENTS.md is the contract; in plain words:
@@ -227,4 +227,5 @@ Report the face, `projectId`, `rev.sha`, `rev.stale`, `graph.ok` and the tools y
 
 ## History
 - 1.5.4: Backup to your repo step 2 scopes box CI by what the export PR changes: a model-only export PR (only `sysml-models/` and `.desk-rev`) runs just the model and SysML checks; any PR that changes code, mixed PRs included, runs every workflow job as written (owner rule 2026-12-22).
+- 1.5.6: What the engine does not check, and the Model chapters done line: each item the engine skips is checked by a rerunnable check, or reported as not run, never passed silently (owner card t587s2790).
 - 1.5.5: Backup to your repo step 2: a model-only export PR carries no CHANGELOG line, code PRs keep theirs; the stamp path is `sysml-models/.desk-rev` (owner rule 2026-12-22).
