@@ -8,23 +8,9 @@ description: >-
   (SysMLEdge).
 metadata:
   pattern: pipeline
-  version: 1.5.8
+  version: 1.5.9
 ---
-# SysMLEdge (v1.5.8)
-
-1.5.3: Client install (inkmiragian) adds token storage: the file fallback when no usable keychain exists, and when to set `INKMIRAGIAN_KEYCHAIN` to `keychain`, `file` or `off`.
-
-1.5.2: adds Client install (inkmiragian): run the local client with `npx inkmiragian@latest`, its README commands, and the Datumleaf part (read-only, no login).
-
-1.3.0 adds the How much detail rule (SysMLEdge playbook `good-model`, 2.4.0).
-
-1.5.1 (2026-12-10): cites the SysMLEdge v0.11.0 release (tag `v0.11.0` at main 6dfb5bc, on the releases page of https://github.com/<github-owner>/SysMLEdge) instead of an unreleased main commit.
-
-1.5.0 (2026-12-10): follows SysMLEdge playbook 2.8.0. Adds Model chapters (firmware, software, hardware) and What the engine does not check; says that `validateModel` does not check them; adds the exportDesk reply order; names the 2026-12-09.1 reference rule and the 0.45.0 engine pin.
-
-1.4.1 (2026-12-09): the archived-pin note no longer names a project.
-1.4.0 (2026-12-08) adds Writing requirements and follows SysMLEdge good-model 2.6.0.
-
+# SysMLEdge (v1.5.9)
 
 **Truth:** the repo's `playbooks/` (also through `guide`), `docs/`, and `src/mcp/tool-descriptions.ts`, at https://github.com/<github-owner>/SysMLEdge. Its `AGENTS.md` is the product contract for tool behaviour; where this skill and AGENTS.md differ on tool behaviour, AGENTS.md wins and the difference is a skill bug. The source-of-truth frame below follows the owner.
 
@@ -49,7 +35,7 @@ metadata:
 
 If anyone asks "which MCP?", the answer is `sysmledge`. Tip calls count as 0. Never route product traffic to the tip, and a tip hydrate or ship path stays off unless an ops owner enables it.
 
-**Tools:** use the live `tools/list` (or `guide` with no topic) as the tool list. Do not rely on a pinned list; tool names change (for example `gql` may be renamed). Written against SysMLEdge v0.6.0 (desk-access rule matches playbook 1.14.0); the Model chapters, engine and export notes were read at SysMLEdge release v0.11.0 (tag at main 6dfb5bc, playbook 2.8.0). **stage** = `stageEdit` for typed edits, `stageDelta` for `delta_sysml` / `replaceFile` / `retireFiles`; **Save** = `saveDesk {ids:[<id>], confirmHumanSave:true}`. `propose` and `mergeProposal` are deprecated old names; don't use them in new work.
+**Tools:** use the live `tools/list` (or `guide` with no topic) as the tool list. Do not rely on a pinned list; tool names change (for example `gql` may be renamed). **stage** = `stageEdit` for typed edits, `stageDelta` for `delta_sysml` / `replaceFile` / `retireFiles`; **Save** = `saveDesk {ids:[<id>], confirmHumanSave:true, approvalRef:<card-or-msg-id>}`. `propose` and `mergeProposal` are deprecated old names; don't use them in new work.
 
 ## Source of truth (per repo)
 the source of truth depends on the repo. Each repo declares its mode in its own repo skills (`CLAUDE.md` / `AGENTS.md`). Read that declaration before you plan or stage a change.
@@ -102,7 +88,7 @@ rev_status → stageEdit / stageDelta (dryRun) → validateModel {id} → review
 1. `rev_status` on the current rev. Stop if `rev.stale` is not false. `graph.ok` false means the desk ship does not build (hint names the `cue_conflict`), but the desk is still bound and readable and you can still repair it through stage and Save.
 2. Typed edit: `stageEdit`. Plain change: `stageDelta` with `delta_sysml` (it saves as `applied/<id>.sysml`). Whole-file replace (the permanent text-import route): `stageDelta` with `replaceFile` (only `models/…` or top-level `applied/*.sysml`) plus `expectedFileSha`, taken from `rev_status` `files[]`. A stale sha is refused, so read it again.
 3. `stageDelta` (or `stageEdit`) with `dryRun` true trial-builds the change and writes nothing. It runs **no** model check: `wouldSave` true means the ship builds, not that it validates. Run `validateModel` with the proposal `id` once for that proposal (about 15 s). It runs the pinned engine's name and lint checks only; a clean result does not cover the items in What the engine does not check, so do those by hand. Neither is a Save permit. Skipped validation is not a pass. The validation Save gate exists but is off.
-4. Ask for a Save permit in chat. Save needs a human's own yes in this chat from someone who may Save on this desk: the owner, an editor who joined by account or invite key, or a ticket holder (`repo_ticket` editor) on its own desk. A viewer gets `ROLE_DENIED`. A relayed or quoted yes never counts. Then `saveDesk {ids:[<id>], confirmHumanSave:true}`. `saveDesk` with `ids:[]` refuses `SAVE_EMPTY` unless a pending `.sysmledge/desk-access.json` is the only thing to commit; for a model change, pass the staged ids.
+4. Ask for a Save permit in chat with a change card naming `requirements touched: <ids>; checks: <VER ids + printed result>; needs owner because: <new requirement | conflict | irreversible step>`. Save needs a human's own yes in this chat from someone who may Save on this desk: the owner, an editor who joined by account or invite key, or a ticket holder (`repo_ticket` editor) on its own desk. A viewer gets `ROLE_DENIED`. A relayed or quoted yes never counts. Then call `saveDesk {ids:[<id>], confirmHumanSave:true, approvalRef:<card-or-msg-id>}`, passing `approvalRef` as the id of the owner's approval card or message (1–200 chars of letters, digits and `. _ : # / @ -`, never the message text; omitting it still commits with `approvalRefMissing:true`). `saveDesk` with `ids:[]` refuses `SAVE_EMPTY` unless a pending `.sysmledge/desk-access.json` is the only thing to commit; for a model change, pass the staged ids.
 The text rules for `delta_sysml` and `replaceFile` are in references/writing-sysml.md. How much to put in the model is in How much detail, which follows the product playbook `good-model`.
 
 ## How much detail
@@ -186,14 +172,15 @@ From the product playbook `good-model` 2.6.0 (repo path `playbooks/good-model.md
 - Verification is a `verification def` with `objective { verify X; }` and `metadata VerificationMethod` (`inspect`, `analyze`, `demo` or `test`), planned when the requirement is written. A check is never written as a requirement.
 - `satisfy` is a design claim that still needs a verify. It never means built; leave build state unset until there is evidence.
 - Prefer `:>` or nesting over `#derivation`. State boilerplate once in one requirement and cite it; never repeat it.
-- House IDs stay in `attribute requirementId`, not a short name `<'R-1'>`. This departs from the spec on purpose, because the product reads that attribute.
+- House IDs go in `attribute requirementId` (the product reads that attribute, not SysML v2 short names). A repo may also carry the same id as a short name `<'R-1'>` where its own convention does, never in place of `attribute requirementId`.
+- **Design principles:** keep a product's durable design principles as requirement-style elements on its desk model, each with an id and a reason in `doc`. Review and intake skills link to those ids; weighing trade-offs is separate.
 
-## Backup to your repo (0.6.0)
+## Backup to your repo
 The face never pushes or fetches.
 1. `exportDesk`, then decode `zipBase64` and unzip at the clone root (entries are `sysml-models/…`), replacing `sysml-models/`. The zip also carries unmerged `sysml-models/proposals/`, which are not the model, so keep or drop them per the repo's rule. The zip does not carry `.sysmledge/desk-access.json`.
    The reply puts the small fields first (`projectId`, `rev.sha`, `rev.stale`, `sha256`, `zipBytes`, `base64Chars`), then `files`, with `zipBase64` last. It has no `implementProgress`; read that from `rev_status`. A client that shows only a head and a tail of a large reply can read `zipBytes` and `sha256` from the head. Then read the full-text file it points to, decode `zipBase64`, and check the decoded length against `zipBytes` and the zip's sha256 against `sha256`.
 2. Commit, push and open a PR with your own git login; the owner merges it.
-   Box CI is scoped by what the PR changes. Check first: if `git diff --name-only <base>...<head>` lists only paths under `sysml-models/` (the stamp is `sysml-models/.desk-rev`), the PR is a model-only export PR, and box CI runs just the model and SysML checks (tests that read `sysml-models/`, `test_sysml_*`, SSOT-to-code tests and the like). If it lists any other path, the PR is a code PR (a mixed PR counts as a code PR), and it runs every `.github/workflows` job as written.
+   Scoped box CI follows `pr-self-review` step 3 (a model-only export PR under `sysml-models/` runs only model/SysML checks; any other path runs every workflow job).
    A model-only export PR carries no CHANGELOG line; code PRs keep theirs.
 3. Repo → desk has no pull: stage each changed file with `stageDelta {replaceFile, expectedFileSha}` (sha from `rev_status {detail:"full"}` `files[]`), then `saveDesk`. `reproject {pull}` refuses `PULL_REMOVED`; `stageDesk` with a git URL is refused. A desk git remote is designed (desk-as-git-remote.md, U1) but **not built**; don't promise a URL.
 
@@ -225,7 +212,7 @@ Checks: `npx inkmiragian@latest --help` exits 0 and lists `datumleaf` as public 
 When a shared coordination board is used, keep design text on the desk and only pointers on the board.
 
 ## Change card: required "Removed / changed decisions" section
-Every change card lists each TBD removed and each decision line deleted or changed, with before and after text and the element it sits on. Write "none" when there are none; never leave the section out.
+Every change card lists: (a) `requirements touched: <ids>; checks: <VER ids + printed result>; needs owner because: <new requirement | conflict | irreversible step>`, and (b) each TBD removed and each decision line deleted or changed, with before and after text and the element it sits on (write "none" when there are none; never leave the section out).
 
 ## Soft-pass kills
 tip-as-host · tip-as-face · MemNet on a public face · tunnel localhost as the face · file-watch sync · never-STALE face · agent SSOT write · silent agent Save · a graph DB other than the face · GQL writes before `delta_gql` ships · repairing another desk owner's desk · reusing another desk's session or bind · asking a human for ops CLI or ssh · desk-as-SSOT in a repo-SSOT-mode repo · lock (g) applied globally · guessing a repo's mode · `rotateDeskTicket` without a leak or the owner's explicit ask
@@ -234,8 +221,5 @@ tip-as-host · tip-as-face · MemNet on a public face · tunnel localhost as the
 Report the face, `projectId`, `rev.sha`, `rev.stale`, `graph.ok` and the tools you used, with zero tip calls.
 
 ## History
-- 1.5.8: Variants that share the same parts: the shared def declares boundary ports bound to its inner parts' ports, and external parts connect only to those ports, in the model and on the delta sheet; adds pointers to the full lesson in the playbook chapters `good-model` and `hardware-model`.
-- 1.5.7: How much detail adds variants that share the same parts: one abstract shared part def that each variant specialises with `:>`, no duplicated parts or links in per-variant context packages, external parts kept outside the shared def, and one shared sheet plus a delta sheet per variant.
-- 1.5.4: Backup to your repo step 2 scopes box CI by what the export PR changes: a model-only export PR (only `sysml-models/` and `.desk-rev`) runs just the model and SysML checks; any PR that changes code, mixed PRs included, runs every workflow job as written (owner rule 2026-12-22).
-- 1.5.6: What the engine does not check, and the Model chapters done line: each item the engine skips is checked by a rerunnable check, or reported as not run, never passed silently (owner card t587s2790).
-- 1.5.5: Backup to your repo step 2: a model-only export PR carries no CHANGELOG line, code PRs keep theirs; the stamp path is `sysml-models/.desk-rev` (owner rule 2026-12-22).
+- 1.5.9 (2026-12-29): Save passes `approvalRef`; Save/change cards name requirements, checks and why the owner is needed; drops stale v0.6.0/v0.11.0 version notes; aligns requirementId guidance with short-name practice; adds desk-model design principles; de-duplicates scoped box CI to `pr-self-review` step 3; moves older version notes to `references/history.md`.
+- Earlier versions: `references/history.md`.
