@@ -7,17 +7,13 @@ description: >-
   for these projects; not for stakeholder D2 SVGs or general Mermaid authoring.
 metadata:
   pattern: pipeline
-  version: "1.0.7"
+  version: "1.0.8"
 ---
 # SysML interconnection view (Mermaid)
 
 **Audience: only for a bot that develops the tool and cannot use Atelier or SysMLEdge. Every other bot uses Atelier for memory and SysMLEdge for models.**
 
-1.0.4 (2026-12-09): the themed SVG export line in references/layout-and-labels.md now points to mermaid; the pretty-mermaid redirect stub was removed.
-
 **Project primary** for IBD-style deploy / wiring figures in these projects.
-
-**Audience:** LLM editing **`outputs/**/*.md`** interconnection / wiring **flowcharts** from **`deploy-*.sysml`**.
 
 **Source of truth:** model (`part`, `connection link*`, nested PCBA `link*`) -- never invent nodes or links in `.md` alone.
 
@@ -111,9 +107,14 @@ After section edits: regenerate merged export if the project uses one (`merge_ma
 - [ ] `p3:edges` order: spokes -> chains -> chords
 - [ ] Legend / **Connections** table lists `link*` for traceability
 - [ ] `mmdc -i <section>.md` pass
+- [ ] Rendered figure passes layout-review
 - [ ] MemNet `p6:settle` + report `@CLM` if serve up (`system-design-report-generator`)
 
 ---
+
+## Done
+
+Every checklist item passes, including a clean `mmdc` validation and layout-review on the rendered figure.
 
 ## Anti-patterns
 
@@ -134,9 +135,9 @@ After section edits: regenerate merged export if the project uses one (`merge_ma
 - mermaid-placement-by-degree -- MemNet / Markdown placement
 - architecture-diagrams -- model-first inventory
 - Diagram routing (the `diagram-routing` skill, if installed) -- Mermaid vs D2 lane
-- Diagram routing (the `diagram-routing` skill, if installed) -- general diagram choice
 
 ## History
+- 1.0.8: method-only pass: removed the repeated audience line, a stray old history note under the title and a duplicate diagram-routing reference; checklist and Done add a layout-review pointer for the rendered figure (owner card t602s2864).
 - 1.0.7 (2026-12-11): marked for tool developers only, with an audience line and a description prefix (owner card t529s2479).
 - 1.0.5 (2026-12-09): project-specific example names in the references made generic.
 - 1.0.6 (2026-12-10): pack pointers name the split repos; the two skill ids that never existed are replaced by system-design-report-generator and memnet-sysml-documentation.
