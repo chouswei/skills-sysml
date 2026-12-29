@@ -4,7 +4,7 @@ description: >-
   Load when updating outputs/ Markdown (system design report sections, wiki summaries, traceability tables) after model changes, or when drawing an interconnection or wiring Mermaid figure from deploy-*.sysml.
 metadata:
   domain: sysml-v2
-  version: "2.0"
+  version: "2.0.1"
 ---
 
 # SysML outputs and interconnection figures
@@ -14,7 +14,7 @@ Pick the mode that matches the request:
 | Mode | When |
 |------|------|
 | **View and doc sync** | Update `outputs/*.md` from the model |
-| **Interconnection Mermaid** | Wiring / interconnection flowcharts from deploy links |
+| **Interconnection Mermaid** | Wiring / interconnection flowcharts from deploy links: follow sysml-interconnection-mermaid |
 
 The model is the source; outputs never introduce nodes or links of their own.
 
@@ -46,7 +46,7 @@ This skill should help the report read cleanly, not just stay mechanically synce
 
 **Pairing:** For long-form **`outputs/*.md`** structure, TOC, and section order, see **`project-output-article`** (references `PROJECT_OUTPUT_ARTICLE_STANDARD.md`). For **split** system design packs (**hub + section files**), see **`system-design-report-generator`** — sync **every** section file after deploy edits. The coordinator handles MemNet cache updates; builders skip this.
 
-**Interconnection / IBD-style Mermaid:** See **[sysml-outputs](../sysml-outputs/SKILL.md)** (canonical pipeline) and **[references/interconnection-mermaid.md](references/interconnection-mermaid.md)** (layout quick ref). Repo-wide prose rules: `repo-mermaid-rules` (mermaid skill, outside this pack).
+**Interconnection / IBD-style Mermaid:** See **sysml-interconnection-mermaid** (the `sysml-interconnection-mermaid` skill, if installed; canonical pipeline) and **[references/interconnection-mermaid.md](references/interconnection-mermaid.md)** (layout quick ref). Repo-wide prose rules: `repo-mermaid-rules` (mermaid skill, outside this pack).
 
 ### Pipeline
 
@@ -56,7 +56,7 @@ This skill should help the report read cleanly, not just stay mechanically synce
    Keep prose terse and factual; avoid repeating port lists in multiple paragraphs when one table or caption suffices.
    **Long model `doc`:** Prefer a short summary plus pointer to **nested requirementIds** (and part qname / `.sysml` path). MUST NOT paste the full parent or child `doc` into wiki or `outputs/`. If a parent requirement `doc` is still a labelled novel (many headings, no short parent + nested children), hand back to **sysml-requirements** (long doc decomposition / v1.5 gate) before expanding Markdown.
 
-3. **Mermaid (system / interconnection)** — Load **[sysml-outputs](../sysml-outputs/SKILL.md)** first. Model-first inventory: `architecture-diagrams` (mermaid skill, outside this pack). Placement: Markdown `DiagramPlan` per `mermaid-placement-by-degree` (mermaid skill, outside this pack) **before** fenced blocks. Layout/legend: [interconnection-mermaid.md](references/interconnection-mermaid.md):
+3. **Mermaid (system / interconnection)** — For interconnection figures, follow **sysml-interconnection-mermaid** (the `sysml-interconnection-mermaid` skill, if installed) first. Model-first inventory: `architecture-diagrams` (mermaid skill, outside this pack). Placement: Markdown `DiagramPlan` per `mermaid-placement-by-degree` (mermaid skill, outside this pack) **before** fenced blocks. Layout/legend: [interconnection-mermaid.md](references/interconnection-mermaid.md):
    - **Traceability:** part usage names and **exact `link*` edge labels** from deploy (and nested PCBA def for `linkMcuTo*` / `linkPowerTo*`).
    - **Clarity:** prefer one labeled edge per block pair in overview diagrams; collapse repeated channels into a single summary edge when the channel list is already captured in the caption or table.
    - **Mounted controller rule:** if the controller is on a HAT or carrier, show only the physical HAT-to-controller links in the interconnect figure; keep software telemetry links in text or a software-flow diagram.
@@ -78,90 +78,13 @@ This skill should help the report read cleanly, not just stay mechanically synce
 
 **Workflow ref:** [sysml-modeling-workflow](../sysml-modeling-workflow/SKILL.md) — model first, then outputs
 
+## Done
+
+The touched `outputs/*.md` files match the model, are UTF-8, keep prose short with tables for dense detail, and any Mermaid validates with `mmdc`.
+
 ## Mode: Interconnection Mermaid
 
-**Audience:** LLM editing **`outputs/**/*.md`** interconnection / wiring **flowcharts** from **`deploy-*.sysml`**.
+- Interconnection or wiring figures: follow sysml-interconnection-mermaid (the `sysml-interconnection-mermaid` skill, if installed), with [references/interconnection-mermaid.md](references/interconnection-mermaid.md) as the layout quick ref.
 
-**Source of truth:** model (`part`, `connection link*`, nested PCBA `link*`) — never invent nodes or links in `.md` alone.
-
----
-
-### When to use
-
-| User intent | This skill |
-|-------------|------------|
-| Interconnection view, wiring diagram, IBD-style deploy figure | **Yes** — primary |
-| Behaviour sequence / state machine | **No** — `mermaid` behaviour refs |
-| SysML MCP preview / validate only | **No** — [sysml-reference](../sysml-reference/SKILL.md) |
-| Full report section prose + tables | Pair [sysml-outputs](../sysml-outputs/SKILL.md) |
-
----
-
-### Skill stack (load order)
-
-1. **`sysml-modeling-workflow`** — if `.sysml` also changes this turn
-2. **MemNet** — The coordinator handles MemNet cache updates; builders skip this.
-3. **This skill** — interconnection pipeline below
-4. **`mmdc`** — validate fenced blocks in section `.md` before done
-
-Placement plan: Markdown `DiagramPlan` tables per `mermaid-placement-by-degree` (mermaid skill, outside this pack).
-
----
-
-### Pipeline (mandatory)
-
-```text
-1. Inventory   config.yaml deployment_part → rg "connection link" in deploy-*.sysml
-2. Classify    typedBy / intent bucket per link (L2, power, control, field) — p0:types
-3. Split       one intent family per figure (≤6 nodes, hub degree ≤6) — split gate
-4. Scope       DiagramPlan <figureId> — figure_includes / figure_uses — p1:scope
-5. Place       anchor, ranks, mates, lanes, rank_span audit — p2 / p2b / p2c
-6. Edge order  spokes → chains → chords → uplinks — p3:edges
-7. Materialise patch section .md (%% figure-id); legend + Connections table — p4
-8. Validate    mmdc -i <section>.md — p5:review (max 2 layout iterations on graph only)
-```
-
-**Rule:** Steps 1–6 touch the **placement plan only** (Markdown tables in-prompt). Do **not** hand-edit fenced ` ```mermaid ` until pre-materialise gate passes.
-
-On layout failure: rewind **p2/p3** on graph — never patch crossings in `.md`.
-
----
-
-### Figure rules
-
-Node, edge, label, layer, hub, chain, uplink and title rules: [references/figure-rules.md](references/figure-rules.md).
-
----
-
-### Section file pattern
-
-Typical path: `outputs/system-design-report/04-interconnection.md`.
-
-Each figure: heading → fenced `mermaid` with `%% <figureId>` first line → one-line legend mapping short tokens to `link*`.
-
-**Worked example:** a project `04-interconnection.md` section (figure id such as `<short>-edgeside-panel-eth`) and Markdown `DiagramPlan` in `mermaid-placement-by-degree` (mermaid skill, outside this pack) § Serve down.
-
-After section edits: regenerate merged export if the project uses one (`merge_markdown.py` per hub `llm_toc`).
-
----
-
-### Checklist
-
-- [ ] `connection link*` inventory matches deploy (grep, not memory)
-- [ ] `typedBy` known for every link (else state the assumption)
-- [ ] Figure scoped in the `DiagramPlan`; split gate passed
-- [ ] `p2c:spans` clean (`rank_span ≤ 1` except uplink)
-- [ ] `p3:edges` order: spokes → chains → chords
-- [ ] Legend / **Connections** table lists `link*` for traceability
-- [ ] `mmdc -i <section>.md` pass
-- [ ] MemNet: the coordinator handles MemNet cache updates; builders skip this.
-
----
-
-### References
-
-- [figure-rules.md](references/figure-rules.md) — figure rules and anti-patterns
-- [layout-and-labels.md](references/layout-and-labels.md) — layers, legend, manual vs script IBD
-- `mermaid-placement-by-degree` (mermaid skill, outside this pack) — Markdown placement
-- `architecture-diagrams` (mermaid skill, outside this pack) — model-first inventory
-- [interconnection-mermaid (view-doc-sync)](../sysml-outputs/references/interconnection-mermaid.md) — sync-time doc pairing
+## History
+- 2.0.1: method-only pass: the copied Interconnection Mermaid mode replaced by a pointer to sysml-interconnection-mermaid; two self-references repointed there; Done section added (owner card t602s2864).
