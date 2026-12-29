@@ -3,7 +3,7 @@ name: merge-is-not-release
 description: Use when you own a repo and have just merged a PR, or are about to bump a version, push a tag, publish a GitHub release or upload a package. A merge is not a release; cut one only when the owner asks.
 metadata:
   pattern: rule
-  version: "1.0.1"
+  version: "1.0.2"
 ---
 
 # Merge is not a release
@@ -13,6 +13,7 @@ metadata:
 ## When the owner does ask
 
 - Cut only the release they named (version, repo, channel). One ask is one release; it does not cover later merges.
+- Follow the fixed ship order: merge feature PRs first, then merge the version-bump release PR, then tag and publish, and only then deploy that release commit and reproject desks. Never deploy before the version-bump release commit is tagged and published.
 - Follow the repo's own versioning law (for example its ROADMAP or release notes) for the number.
 - Report the tag, release link and package version back to whoever asked.
 - If the product has a pre-rollout sandbox exam, run it before the rollout and cite the result in the rollout request.
@@ -31,3 +32,4 @@ metadata:
 
 ## History
 - 1.0.1 (2026-12-18): when the owner asks for a release, run the product's pre-rollout sandbox exam if it has one, and cite the result in the rollout request.
+- 1.0.2 (2026-12-29): adds the fixed ship order (feature PRs -> version-bump PR -> tag and publish -> deploy that release commit and reproject desks).

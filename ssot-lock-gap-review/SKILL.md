@@ -7,7 +7,7 @@ description: >-
   implement unless asked.
 metadata:
   pattern: reviewer
-  version: "1.1.0"
+  version: "1.1.1"
 ---
 # SSOT lock gap review
 
@@ -34,7 +34,7 @@ For a PR you own against the repo's SysML source of truth, use "PR review (the k
 1. **When.** You own the repo and the PR. You run this yourself, or your Claude Code run does. No handoff to another bot. The owner merges.
 2. **Find the SSOT first, in this order:** the repo README "Source of truth" section; the SysML model in the repo; the hosted desk the README names as SSOT. If the repo has no SysML SSOT, say so in one line and stop. Do not invent one.
 3. **Read the PR diff** against the default branch, then the touched runtime and the model parts it maps to. Same method as above: every PR change is a claim; classify covered / gap / contradict per system; cite full repo `file:line`; group by system; contradicts first.
-4. **Gap and contradict.** A PR change the SSOT does not cover is a gap, and the model change belongs in the same PR (claim before build). A PR change that does the opposite of the SSOT is a contradict.
+4. **Gap and contradict.** A PR change the SSOT does not cover is a gap (claim before build): it must be covered either in this PR or by a model already Saved on the SysMLEdge desk and exported in its own PR (cited by desk rev and requirement ids). A PR change that does the opposite of the SSOT is a contradict.
 5. **Do not implement or fix inside the review.** Fixes go back as a follow-up commit or PR the owner merges.
 6. **Keep projects apart.** Never carry another project's model, findings or private names into this review.
 7. **Output.** The Output block below, plus PR `repo#n`, head sha, and the default-branch sha. End with one line: **holding implement** unless the owner asked for the fix.
@@ -63,3 +63,5 @@ For a PR you own against the repo's SysML source of truth, use "PR review (the k
 
 If the SysML task is unclear, start at [sysml-routing](../sysml-routing/SKILL.md).
 
+## History
+- 1.1.1 (2026-12-29): PR review step 4 accepts a behaviour already Saved on the SysMLEdge desk and exported in its own PR (cited by desk rev and requirement ids) instead of requiring the model change in the same PR.
