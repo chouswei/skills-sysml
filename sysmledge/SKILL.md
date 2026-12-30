@@ -8,9 +8,9 @@ description: >-
   (SysMLEdge).
 metadata:
   pattern: pipeline
-  version: 1.5.9
+  version: 1.5.10
 ---
-# SysMLEdge (v1.5.9)
+# SysMLEdge (v1.5.10)
 
 **Truth:** the repo's `playbooks/` (also through `guide`), `docs/`, and `src/mcp/tool-descriptions.ts`, at https://github.com/<github-owner>/SysMLEdge. Its `AGENTS.md` is the product contract for tool behaviour; where this skill and AGENTS.md differ on tool behaviour, AGENTS.md wins and the difference is a skill bug. The source-of-truth frame below follows the owner.
 
@@ -158,7 +158,7 @@ A client timeout does not mean the Save failed (seen twice 2026-10-25: timeout, 
 ## Work rules
 - **Recheck before the go:** no tool opens an old revision. Right before the go, run `rev_status` and a `stageDelta` `dryRun` on the current rev.
 - **Own words:** a go counts only when the person who may give it says it to the agent that acts (Change loop step 4).
-- **Backup:** after a desk Save, export the desk into the repo's `sysml-models/` through a PR that the owner merges (see "Backup to your repo").
+- **Backup:** after a desk Save, export the desk into the repo's `sysml-models/` through a PR merged per the Merging section of pr-self-review (see "Backup to your repo").
 - **Lanes:** every desk has one desk owner. A platform bot builds the product and does not tend desks. A platform bot never edits or repairs another desk owner's desk: a desk defect goes to its desk owner, and a product defect becomes a SysMLEdge bug.
 - **Fallback agent:** read tools only (`rev_status`, `ask`, `gql`, `pin_map`, `validateModel`, `presentSystem`, `preview`, `guide`). It never stages, Saves or reprojects.
 - **Humans work through bots.** Never ask a human to run ops CLI or ssh.
@@ -179,7 +179,7 @@ From the product playbook `good-model` 2.6.0 (repo path `playbooks/good-model.md
 The face never pushes or fetches.
 1. `exportDesk`, then decode `zipBase64` and unzip at the clone root (entries are `sysml-models/…`), replacing `sysml-models/`. The zip also carries unmerged `sysml-models/proposals/`, which are not the model, so keep or drop them per the repo's rule. The zip does not carry `.sysmledge/desk-access.json`.
    The reply puts the small fields first (`projectId`, `rev.sha`, `rev.stale`, `sha256`, `zipBytes`, `base64Chars`), then `files`, with `zipBase64` last. It has no `implementProgress`; read that from `rev_status`. A client that shows only a head and a tail of a large reply can read `zipBytes` and `sha256` from the head. Then read the full-text file it points to, decode `zipBase64`, and check the decoded length against `zipBytes` and the zip's sha256 against `sha256`.
-2. Commit, push and open a PR with your own git login; the owner merges it.
+2. Commit, push and open a PR with your own git login; merge it per the Merging section of pr-self-review.
    Scoped box CI follows `pr-self-review` step 3 (a model-only export PR under `sysml-models/` runs only model/SysML checks; any other path runs every workflow job).
    A model-only export PR carries no CHANGELOG line; code PRs keep theirs.
 3. Repo → desk has no pull: stage each changed file with `stageDelta {replaceFile, expectedFileSha}` (sha from `rev_status {detail:"full"}` `files[]`), then `saveDesk`. `reproject {pull}` refuses `PULL_REMOVED`; `stageDesk` with a git URL is refused. A desk git remote is designed (desk-as-git-remote.md, U1) but **not built**; don't promise a URL.
@@ -199,7 +199,7 @@ Use when a repo needs the local inkmiragian client: an MCP server over stdio plu
    - `file` or `off`: always the file, with no notice. Use it when the fallback is intended and the notice is unwanted.
    Datumleaf reads need no login and no token, so they work with no keychain.
 
-Checks: `npx inkmiragian@latest --help` exits 0 and lists `datumleaf` as public and read-only; `desk pull` writes only on a new `desk-pull/<rev>` branch plus a PR, and the owner merges; never print a token or a desk ticket.
+Checks: `npx inkmiragian@latest --help` exits 0 and lists `datumleaf` as public and read-only; `desk pull` writes only on a new `desk-pull/<rev>` branch plus a PR, merged per the Merging section of pr-self-review; never print a token or a desk ticket.
 
 ## Coordinator with workers and movement limits
 1. Put `sysmledge` and `projectId@rev.sha` in every worker prompt; workers pass `projectId` on every call and use product tools only.
@@ -221,5 +221,6 @@ tip-as-host · tip-as-face · MemNet on a public face · tunnel localhost as the
 Report the face, `projectId`, `rev.sha`, `rev.stale`, `graph.ok` and the tools you used, with zero tip calls.
 
 ## History
+- 1.5.10 (2026-12-30): backup and desk-pull PR merge lines point to the Merging section of pr-self-review (owner card t607s2902).
 - 1.5.9 (2026-12-29): Save passes `approvalRef`; Save/change cards name requirements, checks and why the owner is needed; drops stale v0.6.0/v0.11.0 version notes; aligns requirementId guidance with short-name practice; adds desk-model design principles; de-duplicates scoped box CI to `pr-self-review` step 3; moves older version notes to `references/history.md`.
 - Earlier versions: `references/history.md`.
